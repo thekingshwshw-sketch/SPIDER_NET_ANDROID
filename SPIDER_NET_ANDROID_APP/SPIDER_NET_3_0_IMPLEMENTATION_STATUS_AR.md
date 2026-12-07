@@ -48,3 +48,16 @@ Draft PR: https://github.com/thekingshwshw-sketch/SPIDER_NET_ANDROID/pull/20
 - Complete print templates and Android native print cleanup for 3.0.
 - Run device acceptance on a separate test install with a verified user backup copy.
 - Only then prepare a signed release path after signing-key/identity decision.
+
+
+## هوية SPIDER NET 3.0 — اعتماد 8 ديسمبر 2026
+- الثيم المعتمد: Nocturne.
+- وضع العرض الافتراضي: Light.
+- أسلوب الفواتير: Premium.
+- كثافة البيانات: Dense.
+- أضيف ملف التصميم المرجعي: `design/nocturne-light-dense.css`.
+- أضيفت أداة بناء `tools/apply_nocturne_design.py` لتطبيق ملف CSS على مدخل v3 بعد فك `v3-source-bundle.tar.xz.b64`، لأن التطبيق التجريبي يحمّل `assets/v3/index.html` وليس واجهة التوافق `assets/index.html`.
+- أضيفت خطوة في GitHub Actions لتطبيق الهوية قبل فحوصات البناء وتجميع APK.
+- حُدّثت خريطة التصميم ودليل الهوية. بقي ملف 2.1.4 القديم على مظهره ومساره حفاظًا على التوافق.
+- حدود التغيير: طبقة عرض CSS، وسم HTML الخاص بالثيم، meta theme-color، ورابط stylesheet فقط. لا تغيير في domain services أو المحاسبة أو قاعدة البيانات أو النسخ والاستعادة.
+- تحقق محلي محدود: تحليل صياغة Python للأداة واختبارها على HTML تجريبي معزول نجحا. لم يُنفذ حتى الآن بناء APK بعد هذا التعديل، ولم تظهر نتيجة CI مرتبطة بأحدث commit؛ لذلك لا تُعد الهوية مجتازة بعد اختبار التشغيل الفعلي.
