@@ -229,7 +229,8 @@ class MainActivity : ComponentActivity() {
                 return request.url.host != "appassets.androidplatform.net"
             }
         }
-        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+        val appAsset = if (BuildConfig.SPIDER_NET_3) "v3/index.html" else "index.html"
+        webView.loadUrl("https://appassets.androidplatform.net/assets/$appAsset")
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 webView.evaluateJavascript(
