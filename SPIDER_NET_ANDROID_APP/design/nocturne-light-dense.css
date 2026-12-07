@@ -54,7 +54,7 @@ html[data-design="nocturne"] button:focus-visible,html[data-design="nocturne"] a
  outline:3px solid rgba(118,101,168,.35);outline-offset:2px
 }
 html[data-design="nocturne"] button:disabled,html[data-design="nocturne"] [aria-disabled="true"]{opacity:.5;cursor:not-allowed}
-html[data-design="nocturne"] button.primary,html[data-design="nocturne"] .btn-primary,html[data-design="nocturne"] [data-variant="primary"],html[data-design="nocturne"] button[type="submit"]{
+html[data-design="nocturne"] button.primary,html[data-design="nocturne"] .btn-primary,html[data-design="nocturne"] [data-variant="primary"]{
  background:linear-gradient(115deg,#7665A8,#62518F);border-color:#6C5A9B;color:#fff;font-weight:750;box-shadow:0 4px 10px rgba(99,81,143,.18)
 }
 html[data-design="nocturne"] button.danger,html[data-design="nocturne"] .btn-danger,[data-variant="danger"]{color:var(--sn-danger);border-color:#EBCBD1;background:var(--sn-surface)}
