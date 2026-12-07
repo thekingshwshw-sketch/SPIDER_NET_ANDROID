@@ -47,9 +47,9 @@ try{
  const fixture=await page.evaluate(()=>{
   const box=document.createElement('section');box.innerHTML='<button class="primary">Primary</button><div class="invoice-preview"><h2>Invoice</h2><table><thead><tr><th>Item</th></tr></thead><tbody><tr><td>Test</td></tr></tbody></table><div class="invoice-total">100</div></div>';document.body.appendChild(box);
   const button=box.querySelector('button'),cell=box.querySelector('td'),invoice=box.querySelector('.invoice-preview');
-  return {buttonBg:getComputedStyle(button).backgroundColor,cellPadding:getComputedStyle(cell).padding,invoiceBg:getComputedStyle(invoice).backgroundColor};
+  return {buttonBg:getComputedStyle(button).backgroundImage,cellPadding:getComputedStyle(cell).padding,invoiceBg:getComputedStyle(invoice).backgroundColor};
  });
- assert.equal(fixture.buttonBg,'rgb(118, 101, 168)','primary button should use Nocturne violet');
+ assert.match(fixture.buttonBg,/118, 101, 168/,'primary button should use Nocturne violet');
  assert.equal(fixture.cellPadding,'7px 9px','dense table spacing should be active');
  assert.equal(fixture.invoiceBg,'rgb(255, 255, 255)','premium invoice preview should remain paper white');
  assert.deepEqual(errors,[],'v3 page must not throw JavaScript errors during initial render');
