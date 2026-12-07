@@ -44,10 +44,10 @@ if 'name="theme-color"' in document:
     document = re.sub(r'<meta\s+name=["\']theme-color["\']\s+content=["\'][^"\']*["\']\s*/?>',
                       '<meta name="theme-color" content="#F6F4FA">', document, count=1, flags=re.IGNORECASE)
 else:
-    document = re.sub(r"</head\s*>", '<meta name="theme-color" content="#F6F4FA">\\n</head>', document, count=1, flags=re.IGNORECASE)
+    document = re.sub(r"</head\\s*>", '<meta name="theme-color" content="#F6F4FA">' + chr(10) + '</head>', document, count=1, flags=re.IGNORECASE)
 
 if 'data-spider-net-design="nocturne-light"' not in document:
-    document = re.sub(r"</head\s*>", LINK + "\\n</head>", document, count=1, flags=re.IGNORECASE)
+    document = re.sub(r"</head\\s*>", LINK + chr(10) + "</head>", document, count=1, flags=re.IGNORECASE)
 
 CSS_TARGET.parent.mkdir(parents=True, exist_ok=True)
 CSS_TARGET.write_text(CSS_SOURCE.read_text(encoding="utf-8"), encoding="utf-8")
