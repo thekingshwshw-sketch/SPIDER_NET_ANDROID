@@ -22,8 +22,8 @@ Draft PR: https://github.com/thekingshwshw-sketch/SPIDER_NET_ANDROID/pull/20
 - Local Node.js suite: 36/36 passed after treasury-transfer addition.
 - Local JS syntax checks: passed.
 - GitHub Actions run #296: success at commit 2cd96800c3ea42004c25b96411c60568dd55df34; includes FX history, 33 core tests, legacy UI regression, debug APK and isolated v3 test APK build.
-- GitHub Actions run #297: validation/build of treasury-transfer addition is currently in progress at commit 63b887f7ae5395a51c3acee711612fd6ce8023c6.
-- The APK produced by run #296 is a side-by-side test build from the revision before treasury transfer; it is not the final latest revision if run #297 succeeds.
+- GitHub Actions run #297: success at commit 63b887f7ae5395a51c3acee711612fd6ce8023c6; legacy UI regression, 36 core tests, JS syntax, compatibility APK, isolated 3.0 APK and artifact upload all passed.
+- Latest isolated test APK artifact: 16021321119. APK SHA-256 after extraction: cf0de5b872cb4cd0e2855372d5df60d9331b8681720469f10a413d5320c576c4. The app.js and use-cases.js extracted from this APK match the checked-in source byte-for-byte.
 
 ## Explicitly incomplete; not production-ready
 1. The period screen currently creates/list periods; a complete operator-facing review/closing workflow with cash, wallet, receivable, payable and inventory evidence is not yet implemented.
