@@ -103,6 +103,10 @@ jobs:
         run: node tools/ui_regression_test.mjs
         working-directory: SPIDER_NET_ANDROID_APP
 
+      - name: Run SPIDER NET 3.0 Nocturne visual smoke test
+        run: node tools/nocturne_v3_smoke_test.mjs
+        working-directory: SPIDER_NET_ANDROID_APP
+
       - name: Check SPIDER NET 3.0 JavaScript syntax
         run: find app/src/main/assets/v3/assets/js -name '*.js' -print0 | xargs -0 -n1 node --check
         working-directory: SPIDER_NET_ANDROID_APP
