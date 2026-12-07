@@ -21,9 +21,14 @@ const submit=async()=>{await page.locator('#dataForm button[type="submit"]').cli
 const cancel=async()=>{const b=page.locator('#modalBack.show [data-cancel]').first();if(await b.count())await b.click()};
 const prompts=async v=>page.evaluate(x=>{window.__promptQueue=x.slice()},v);
 try{
- await page.addInitScript(()=>{if(!sessionStorage.getItem('__spider_test_init')){localStorage.removeItem('spidernet_accounting_v1');localStorage.removeItem('spidernet_theme');sessionStorage.setItem('__spider_test_init','1')}window.__testDialogs=[];window.__promptQueue=[];window.__printCount=0;window.alert=m=>window.__testDialogs.push({type:'alert',message:String(m)});window.__confirmAnswer=true;window.confirm=m=>{window.__testDialogs.push({type:'confirm',message:String(m)});return window.__confirmAnswer};window.prompt=(m,f)=>{window.__testDialogs.push({type:'prompt',message:String(m)});return window.__promptQueue.length?window.__promptQueue.shift():(f||'')};window.print=()=>{window.__printCount++;window.__lastPrintText=document.getElementById('billPrintSheet')?.innerText||document.getElementById('posStatementPrint')?.innerText||''}});
+ await page.addInitScript(()=>{if(!sessionStorage.getItem('__spider_test_init')){localStorage.removeItem('spidernet_accounting_v1');localStorage.removeItem('spidernet_theme');localStorage.removeItem('spidernet_theme_v3');sessionStorage.setItem('__spider_test_init','1')}window.__testDialogs=[];window.__promptQueue=[];window.__printCount=0;window.alert=m=>window.__testDialogs.push({type:'alert',message:String(m)});window.__confirmAnswer=true;window.confirm=m=>{window.__testDialogs.push({type:'confirm',message:String(m)});return window.__confirmAnswer};window.prompt=(m,f)=>{window.__testDialogs.push({type:'prompt',message:String(m)});return window.__promptQueue.length?window.__promptQueue.shift():(f||'')};window.print=()=>{window.__printCount++;window.__lastPrintText=document.getElementById('billPrintSheet')?.innerText||document.getElementById('posStatementPrint')?.innerText||''}});
  await page.goto('http://127.0.0.1:'+server.address().port+'/index.html',{waitUntil:'load'});
  check((await page.title()).includes('SPIDER NET')|| (await page.locator('#view').innerText()).includes('SPIDER NET'),'فتح التطبيق');
+ check(await page.locator('html').getAttribute('data-design')==='nocturne','هوية Nocturne مطبقة على جذر التطبيق');
+ check(await page.locator('html').getAttribute('data-theme')==='light','وضع العرض الافتراضي فاتح');
+ const designTokens=await page.locator('html').evaluate(e=>({bg:getComputedStyle(e).getPropertyValue('--bg').trim(),accent:getComputedStyle(e).getPropertyValue('--accent').trim(),text:getComputedStyle(e).getPropertyValue('--text').trim()}));
+ check(designTokens.bg.toLowerCase()==='#f6f4fa'&&designTokens.accent.toLowerCase()==='#7665a8'&&designTokens.text.toLowerCase()==='#2d293b','رموز ألوان Nocturne Light مطبقة');
+
   check(html.includes('SPIDER NET v2.1.4')&&!html.includes('SPIDER NET v2.1.3'),'إصدار القائمة الجانبية يطابق إصدار Android 2.1.4');
  check(await page.locator('#nav [data-tab="home"]').count()===1,'واجهة التنقل الأساسية جاهزة');
  check(activity.includes('import android.webkit.WebChromeClient')&&activity.includes('webView.webChromeClient = WebChromeClient()'),'معالجة نوافذ التنبيه والتأكيد والإدخال داخل Android');
@@ -33,7 +38,7 @@ try{
  await page.locator('#settingsBtn').click();check(await page.locator('#startDate').count()===1,'زر الإعدادات يفتح شاشة الإعدادات');
  check((await Promise.all(['#backupBtn','#restoreBtn','#printBtn'].map(s=>page.locator(s).isVisible()))).every(Boolean),'أزرار النسخ الاحتياطي والاستعادة والطباعة ظاهرة على شاشة الحاسوب');
  await page.locator('#printBtn').click();check(await page.evaluate(()=>window.__printCount===1),'زر الطباعة العام يستدعي الطباعة مرة واحدة');
- await page.locator('#sidebarTheme').click();check(await page.locator('html').getAttribute('data-theme')==='light','مفتاح المظهر الجانبي يعمل');await page.locator('#sidebarTheme').click();check(await page.locator('html').getAttribute('data-theme')==='dark','إعادة المظهر الجانبي إلى الوضع الداكن');
+ await page.locator('#sidebarTheme').click();check(await page.locator('html').getAttribute('data-theme')==='dark','مفتاح المظهر الجانبي ينتقل من الفاتح إلى الداكن');await page.locator('#sidebarTheme').click();check(await page.locator('html').getAttribute('data-theme')==='light','إعادة المظهر الجانبي إلى الوضع الفاتح المعتمد');
  await page.setViewportSize({width:390,height:844});
  await page.locator('#menuToggle').click();check(await page.locator('body').evaluate(e=>e.classList.contains('nav-open')),'زر فتح القائمة يعمل على الهاتف');
  await page.locator('#closeMenu').click();check(!(await page.locator('body').evaluate(e=>e.classList.contains('nav-open'))),'زر إغلاق القائمة يعمل على الهاتف');
