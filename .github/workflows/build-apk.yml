@@ -31,6 +31,10 @@ jobs:
           test -s app/src/main/assets/v3/assets/js/app.js
         working-directory: SPIDER_NET_ANDROID_APP
 
+      - name: Apply approved SPIDER NET 3.0 Nocturne Light design
+        run: python tools/apply_nocturne_design.py
+        working-directory: SPIDER_NET_ANDROID_APP
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
