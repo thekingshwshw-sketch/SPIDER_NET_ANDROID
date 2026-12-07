@@ -26,14 +26,14 @@ if not re.search(r"</head\s*>", document, flags=re.IGNORECASE):
 # Mark the actual v3 document and set the approved initial display mode.
 def mark_html(match: re.Match[str]) -> str:
     tag = match.group(0)
-    if not re.search(r"\bdata-design\s*=", tag, flags=re.IGNORECASE):
-        tag = tag[:-1] + ' data-design="nocturne" data-theme="light">'
-    else:
+    if re.search(r"\bdata-design\s*=", tag, flags=re.IGNORECASE):
         tag = re.sub(r'\bdata-design\s*=\s*["\'][^"\']*["\']', 'data-design="nocturne"', tag, flags=re.IGNORECASE)
-        if re.search(r"\bdata-theme\s*=", tag, flags=re.IGNORECASE):
-            tag = re.sub(r'\bdata-theme\s*=\s*["\'][^"\']*["\']', 'data-theme="light"', tag, flags=re.IGNORECASE)
-        else:
-            tag = tag[:-1] + ' data-theme="light">'
+    else:
+        tag = tag[:-1] + ' data-design="nocturne">'
+    if re.search(r"\bdata-theme\s*=", tag, flags=re.IGNORECASE):
+        tag = re.sub(r'\bdata-theme\s*=\s*["\'][^"\']*["\']', 'data-theme="light"', tag, flags=re.IGNORECASE)
+    else:
+        tag = tag[:-1] + ' data-theme="light">'
     return tag
 
 document, count = re.subn(r"<html\b[^>]*>", mark_html, document, count=1, flags=re.IGNORECASE)
