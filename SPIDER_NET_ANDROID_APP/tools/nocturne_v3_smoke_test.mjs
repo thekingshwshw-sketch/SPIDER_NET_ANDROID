@@ -50,7 +50,10 @@ try{
   return {buttonBg:getComputedStyle(button).backgroundImage,cellPadding:getComputedStyle(cell).padding,invoiceBg:getComputedStyle(invoice).backgroundColor};
  });
  assert.match(fixture.buttonBg,/118, 101, 168/,'primary button should use Nocturne violet');
- assert.equal(fixture.cellPadding,'7px 9px','dense table spacing should be active');
+ assert.equal(fixture.cellPadding,'7px 8px','mobile dense table spacing should be active');
+ await page.setViewportSize({width:1024,height:768});
+ const desktopCellPadding=await page.locator('td').last().evaluate(el=>getComputedStyle(el).padding);
+ assert.equal(desktopCellPadding,'7px 9px','desktop dense table spacing should be active');
  assert.equal(fixture.invoiceBg,'rgb(255, 255, 255)','premium invoice preview should remain paper white');
  assert.deepEqual(errors,[],'v3 page must not throw JavaScript errors during initial render');
  console.log('PASS: v3 Nocturne Light visual smoke test');
