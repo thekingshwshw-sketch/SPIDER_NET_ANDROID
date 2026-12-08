@@ -23,6 +23,27 @@ android {
     kotlinOptions {
         jvmTarget = '17'
     }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        debug {
+            buildConfigField 'boolean', 'SPIDER_NET_3', 'false'
+        }
+        release {
+            buildConfigField 'boolean', 'SPIDER_NET_3', 'false'
+        }
+        spiderNet3Test {
+            initWith debug
+            applicationIdSuffix '.v3test'
+            versionNameSuffix '-3.0-test'
+            debuggable true
+            matchingFallbacks = ['debug']
+            buildConfigField 'boolean', 'SPIDER_NET_3', 'true'
+        }
+    }
 }
 
 dependencies {
