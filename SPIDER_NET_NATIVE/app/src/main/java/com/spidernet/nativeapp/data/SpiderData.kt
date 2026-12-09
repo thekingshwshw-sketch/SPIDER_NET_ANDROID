@@ -10,7 +10,7 @@ data class CardCategory(@PrimaryKey(autoGenerate = true) val id: Long = 0, val n
 @Entity(tableName = "points_of_sale")
 data class PointOfSale(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String, val owner: String, val phone: String, val area: String)
 
-@Entity(tableName = "expenses", indices = [Index("periodKey")])
+@Entity(tableName = "expenses", indices = [Index(value = ["periodKey"])])
 data class Expense(@PrimaryKey val id: String, val title: String, val amountMinor: Long, val currency: String, val paid: Boolean, val date: String, val periodKey: String, val note: String)
 
 @Entity(tableName = "partners", indices = [Index(value = ["name"], unique = true)])
@@ -27,7 +27,7 @@ data class JournalEntry(@PrimaryKey val id: String, val reference: String, val d
         ForeignKey(entity = JournalEntry::class, parentColumns = ["id"], childColumns = ["entryId"], onDelete = ForeignKey.CASCADE),
         ForeignKey(entity = Account::class, parentColumns = ["code"], childColumns = ["accountCode"], onDelete = ForeignKey.RESTRICT)
     ],
-    indices = [Index("entryId"), Index("accountCode")])
+    indices = [Index(value = ["entryId"]), Index(value = ["accountCode"])])
 data class JournalLine(@PrimaryKey(autoGenerate = true) val id: Long = 0, val entryId: String, val accountCode: String, val side: String, val amountMinor: Long, val currency: String)
 
 @Entity(tableName = "fiscal_periods")
