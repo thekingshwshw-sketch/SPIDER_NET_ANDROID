@@ -4,8 +4,15 @@ import http from 'node:http';
 import path from 'node:path';
 import { chromium } from 'playwright';
 const html=await fs.readFile(path.resolve('app/src/main/assets/index.html'),'utf8');
+const nocturneCss=await fs.readFile(path.resolve('app/src/main/assets/assets/css/nocturne-legacy.css'),'utf8');
 const activity=await fs.readFile(path.resolve('app/src/main/java/com/spidernet/accounting/MainActivity.kt'),'utf8');
-const server=http.createServer((req,res)=>{if((req.url||'').split('?')[0]==='/favicon.ico'){res.writeHead(204);res.end();return}if(!['/','/index.html'].includes((req.url||'').split('?')[0])){res.writeHead(404);res.end();return}res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});res.end(html)});
+const server=http.createServer((req,res)=>{
+ const route=(req.url||'').split('?')[0];
+ if(route==='/favicon.ico'){res.writeHead(204);res.end();return}
+ if(route==='/assets/css/nocturne-legacy.css'){res.writeHead(200,{'content-type':'text/css; charset=utf-8','cache-control':'no-store'});res.end(nocturneCss);return}
+ if(!['/','/index.html'].includes(route)){res.writeHead(404);res.end();return}
+ res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});res.end(html)
+});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});
@@ -37,7 +44,10 @@ try{
  await page.setViewportSize({width:1440,height:1000});
 
  check(html.includes('SPIDER NET — Visual Identity 2026.11')&&html.includes('--accent:#0c9b6b')&&html.includes('spider-invoice'),'وجود نظام الهوية المرئية الجديد وقالب الفاتورة المنفصل');
+ check(html.includes('nocturne-legacy.css')&&nocturneCss.includes('--accent:#7665A8')&&nocturneCss.includes('Premium print / invoice surfaces'),'ربط هوية Nocturne بواجهة التطبيق القديمة وقوالب الفواتير');
  check((await page.locator('html').getAttribute('data-theme'))==='light','الوضع الفاتح هو المظهر الافتراضي للهوية الجديدة');
+ const nocturneLoaded=await page.evaluate(()=>({accent:getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),bg:getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()}));
+ check(nocturneLoaded.accent.toLowerCase()==='#7665a8'&&nocturneLoaded.bg.toLowerCase()==='#f4f1fa','تحميل ألوان Nocturne الفعلية في واجهة 2.2.0 القديمة');
   check(html.includes('SPIDER NET v2.2.0')&&!html.includes('SPIDER NET v2.1.4'),'إصدار القائمة الجانبية يطابق إصدار Android 2.2.0');
  check(await page.locator('#nav [data-tab="home"]').count()===1,'واجهة التنقل الأساسية جاهزة');
  check(activity.includes('import android.webkit.WebChromeClient')&&activity.includes('webView.webChromeClient = WebChromeClient()'),'معالجة نوافذ التنبيه والتأكيد والإدخال داخل Android');
@@ -352,6 +362,27 @@ await tab('settings');await page.locator('#startDate').fill(startBefore);await p
  check(newPayment.collectionPeriodId===secondPeriod.id,'تسجيل فترة التحصيل الفعلية');
  check(Array.isArray(newPayment.allocations)&&Math.abs(newPayment.allocations.reduce((n,x)=>n+Number(x.amount||0),0)-20)<0.01,'تخصيص التحصيل صراحة إلى الفواتير القديمة');
  check(newPayment.allocations.length>0&&newPayment.allocations.every(x=>x.originPeriodId===firstPeriod.id),'الحفاظ على الفترة الأصلية لكل دين تم تحصيله');
+ // An unallocated receipt must remain separate from invoice allocations; it reduces only the aggregate receivable.
+ const allocationBefore=await page.evaluate(sourceId=>{
+  const a=window.monthlyDebtAnalysis('9999-12-31');
+  const item=a.items.find(x=>String(x.sourceId)===String(sourceId));
+  return {remaining:item?.remaining,gross:a.grossOutstanding,net:a.outstanding,unallocated:a.unallocatedAsOf};
+ },periodDebt.id);
+ let allocationProbeDb=await db();
+ allocationProbeDb.payments.push({id:'unallocated-legacy-regression-probe',date:'2026-11-02',posId,amount:15,method:'transfer',note:'اختبار تحصيل قديم غير مخصص',collectionPeriodId:secondPeriod.id});
+ await page.evaluate(x=>localStorage.setItem('spidernet_accounting_v1',JSON.stringify(x)),allocationProbeDb);
+ await page.reload({waitUntil:'load'});
+ const allocationAfter=await page.evaluate(sourceId=>{
+  const a=window.monthlyDebtAnalysis('9999-12-31');
+  const item=a.items.find(x=>String(x.sourceId)===String(sourceId));
+  return {remaining:item?.remaining,gross:a.grossOutstanding,net:a.outstanding,unallocated:a.unallocatedAsOf};
+ },periodDebt.id);
+ check(Math.abs(allocationAfter.remaining-allocationBefore.remaining)<0.01&&Math.abs(allocationAfter.gross-allocationBefore.gross)<0.01,'عدم توزيع التحصيل غير المخصص على رصيد فاتورة بعينها');
+ check(Math.abs((allocationAfter.unallocated-allocationBefore.unallocated)-15)<0.01&&Math.abs(allocationAfter.net-(allocationBefore.net-15))<0.01,'إظهار التحصيل غير المخصص منفصلًا وخصمه من صافي ذمم نقطة البيع فقط');
+ allocationProbeDb=await db();
+ allocationProbeDb.payments=allocationProbeDb.payments.filter(x=>x.id!=='unallocated-legacy-regression-probe');
+ await page.evaluate(x=>localStorage.setItem('spidernet_accounting_v1',JSON.stringify(x)),allocationProbeDb);
+ await page.reload({waitUntil:'load'});
  await tab('periods');
  const periodsText=await page.locator('#view').innerText();
  check(periodsText.includes('فترة اختبار أكتوبر')&&periodsText.includes('فترة اختبار نوفمبر'),'عرض الفترتين في السجل المالي');
