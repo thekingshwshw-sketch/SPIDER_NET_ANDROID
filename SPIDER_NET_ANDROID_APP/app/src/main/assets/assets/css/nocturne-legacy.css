@@ -1,0 +1,146 @@
+/* SPIDER NET — Nocturne Light / Dense / Premium
+   Presentation-only overrides for the preserved 2.1.4 / monthly legacy UI.
+   No selectors or rules alter accounting behavior or stored data. */
+:root{
+  --bg:#F4F1FA;
+  --panel:#FFFFFF;
+  --panel2:#F8F6FC;
+  --line:#E7E1F0;
+  --text:#252238;
+  --muted:#77718B;
+  --accent:#7665A8;
+  --accent2:#A78BFA;
+  --danger:#E45F69;
+  --warn:#A66D35;
+  --shadow:0 10px 28px rgba(35,28,59,.075);
+  --navy:#17152B;
+  --navy2:#30264D;
+  --cyan:#A78BFA;
+  --soft-blue:#F0EDFA;
+  --soft-green:#E8F4EE;
+  --soft-red:#FFF0F1;
+  --soft-purple:#F0EAFE;
+  color-scheme:light;
+}
+html[data-theme="light"]{
+  --bg:#F4F1FA;--panel:#FFFFFF;--panel2:#F8F6FC;--line:#E7E1F0;
+  --text:#252238;--muted:#77718B;--accent:#7665A8;--accent2:#A78BFA;
+  --danger:#E45F69;--warn:#A66D35;--shadow:0 10px 28px rgba(35,28,59,.075);
+  --navy:#17152B;--navy2:#30264D;--cyan:#A78BFA;
+  --soft-blue:#F0EDFA;--soft-green:#E8F4EE;--soft-red:#FFF0F1;--soft-purple:#F0EAFE;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#11101E;--panel:#1A182A;--panel2:#242137;--line:#39334F;
+  --text:#F4F1FA;--muted:#B6AEC9;--accent:#B6A3EA;--accent2:#C8B7FF;
+  --danger:#FF8B8B;--warn:#E7BE82;--shadow:0 12px 32px rgba(0,0,0,.25);
+  --navy:#0B0A15;--navy2:#211B36;--cyan:#C8B7FF;
+  --soft-blue:#29243D;--soft-green:#1D382F;--soft-red:#40252D;--soft-purple:#302747;
+  color-scheme:dark;
+}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--text)}
+.topbar{
+  background:var(--panel);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 4px 18px rgba(35,28,59,.045);
+}
+.topbar-brand .brand-copy strong,.sidebar-brand b{letter-spacing:.045em}
+.brand-emblem{color:var(--accent2)}
+.global-search{background:var(--panel2);border-color:var(--line)}
+.global-search input{background:transparent}
+.profile-chip,.icon-button{border-color:var(--line);background:var(--panel);color:var(--text)}
+.avatar{background:var(--soft-purple);color:var(--accent);font-weight:800}
+.sidebar{
+  background:linear-gradient(180deg,var(--navy2),var(--navy) 55%);
+  color:#F4F1FA;
+  border-inline-start:1px solid rgba(255,255,255,.08);
+}
+.sidebar-brand{border-bottom-color:rgba(255,255,255,.12)}
+.sidebar-brand small,.sidebar-version,.nav-caption{color:#B7B0CA}
+.nav{color:#E9E4F2;border-color:transparent;background:transparent}
+.nav:hover{background:rgba(167,139,250,.12);border-color:rgba(167,139,250,.18);box-shadow:none}
+.nav.active{
+  color:#FFFFFF;
+  background:rgba(167,139,250,.19);
+  border-color:rgba(167,139,250,.28);
+  box-shadow:inset -3px 0 #A78BFA;
+}
+.nav.active .nav-svg{color:#D8CAFF}
+.nav-copy small{color:#B9B2CB}
+.theme-switch{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.13);color:#F4F1FA}
+.main{background:var(--bg)}
+.dashboard-welcome,.panel,.metric,.pos-card,.modal,.lockbox{
+  border-color:var(--line);
+  box-shadow:var(--shadow);
+}
+.panel,.metric,.pos-card{border-radius:15px}
+.panel{background:var(--panel)}
+.panel h3,.section-title h2,.dashboard-head h2{color:var(--text)}
+.dashboard-welcome{background:linear-gradient(130deg,var(--navy2),var(--navy));color:#F4F1FA}
+.dashboard-welcome h1,.dashboard-welcome h2,.dashboard-welcome strong{color:#FFFFFF}
+.metric{background:var(--panel)}
+.metric-icon{background:var(--soft-purple);color:var(--accent)}
+.metric .value,.metric-copy strong{color:var(--text)}
+button{border-radius:10px}
+button.primary,.button.primary{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#FFFFFF;
+  font-weight:750;
+}
+button.primary:hover,.button.primary:hover{background:#66558F;border-color:#66558F}
+button.danger{color:var(--danger)}
+input,select,textarea{border-color:var(--line);background:var(--panel);color:var(--text);border-radius:9px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(167,139,250,.16)}
+.field label{color:var(--muted)}
+.table-wrap,.pos-table-wrap{border-color:var(--line);background:var(--panel);border-radius:11px}
+table{background:var(--panel)}
+th,td{padding:7px 9px;border-color:var(--line);color:var(--text)}
+th{background:var(--panel2);color:var(--muted);font-weight:750}
+tbody tr:hover{background:color-mix(in srgb,var(--accent2) 7%,var(--panel))}
+.badge.ok{background:var(--soft-green);color:#24724F}
+.badge.warn{background:var(--soft-purple);color:#765B9B}
+.badge.bad{background:var(--soft-red);color:#B83B50}
+.note{border-color:var(--line);background:var(--panel2);border-radius:10px}
+.note.warning{background:#FBF5E9;border-color:#E9D7B5;color:#664A25}
+.note.danger-note{background:var(--soft-red);border-color:#F1CCD2;color:#8F3445}
+.modal{background:var(--panel);border-radius:17px}
+.modal-head{border-bottom-color:var(--line)}
+.mobile-nav{background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -8px 22px rgba(35,28,59,.055)}
+.mobile-nav-item{color:var(--muted)}
+.mobile-nav-item.active{color:var(--accent);background:var(--soft-purple)}
+.footer{color:var(--muted)}
+/* Premium print / invoice surfaces */
+.spider-invoice,.simple-statement,.print-receipt,.receipt-summary,
+.simple-statement-brand,.receipt-head,.invoice-total-card{
+  background:#FFFFFF!important;
+  color:#252238!important;
+  border-color:#E7E1F0!important;
+}
+.spider-invoice,.simple-statement{border-radius:14px}
+.invoice-brand,.receipt-brand,.simple-statement-brand{color:#30264D!important}
+.invoice-title,.receipt-number,.invoice-number-box{color:#30264D!important}
+.invoice-accent,.invoice-grand-total,.simple-total,.print-total{
+  background:#F0EDFA!important;
+  color:#30264D!important;
+  border-color:#DCD3EE!important;
+}
+.invoice-table th,.receipt-lines th{background:#F4F1FA!important;color:#5A506E!important}
+.invoice-table td,.receipt-lines td{color:#252238!important;border-color:#E7E1F0!important}
+.invoice-note,.receipt-note,.simple-footnote{color:#69627D!important}
+.invoice-status{border-color:#DCD3EE!important;background:#F8F6FC!important;color:#66558F!important}
+.invoice-signature,.invoice-signatures,.receipt-signatures{border-color:#E7E1F0!important}
+@media(max-width:700px){
+  th,td{padding:7px 8px}
+  .panel{padding:13px}
+  .section-title{gap:8px}
+}
+@media print{
+  html,body{background:#FFFFFF!important;color:#111111!important}
+  .spider-invoice,.simple-statement,.print-receipt,#monthlyPeriodPrintSheet{
+    background:#FFFFFF!important;color:#111111!important;box-shadow:none!important;border-color:#DDDDDD!important;
+  }
+  .invoice-grand-total,.simple-total,.print-total{background:#F2EFF8!important;color:#17152B!important}
+  .invoice-table th,.receipt-lines th{background:#F4F1FA!important;color:#30264D!important}
+}
