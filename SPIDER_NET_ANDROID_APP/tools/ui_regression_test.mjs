@@ -391,6 +391,13 @@ await tab('settings');await page.locator('#startDate').fill(startBefore);await p
  await tab('pos');await action('open-pos:'+posId);
  const statementText=await page.locator('#view').innerText();
  check(statementText.includes('تحصيلات غير مخصصة لفواتير')&&statementText.includes('رصيدًا منفصلًا للعميل')&&!statementText.includes('تُوزّع للعرض على أقدم المستحقات أولًا'),'كشف نقطة البيع يوضح التحصيل غير المخصص دون وصف FIFO مضلل');
+ await action('pay-debt-delivery:'+periodDebt.id);
+ await fill({date:'2026-11-04',amount:String(allocationAfter.remaining),method:'cash',note:'سداد كامل الفاتورة دون استهلاك رصيد عميل غير مخصص'});
+ check(await submit(),'السماح بسداد الفاتورة كاملة رغم وجود تحصيل غير مخصص للعميل');
+ data=await db();
+ const specificReceipt=data.payments[data.payments.length-1];
+ check(specificReceipt?.allocations?.length===1&&specificReceipt.allocations[0].sourceId===periodDebt.id&&Math.abs(Number(specificReceipt.allocations[0].amount)-allocationAfter.remaining)<0.01,'ربط السداد الصريح بالفاتورة المحددة مع بقاء التحصيل القديم منفصلًا');
+
  // A credit balance at one POS must not offset another POS's open invoice balance.
  const crossPosId='cross-pos-credit-regression-probe';
  const crossPosBefore=await page.evaluate(()=>window.__testMonthlyDebtAnalysis('9999-12-31'));
