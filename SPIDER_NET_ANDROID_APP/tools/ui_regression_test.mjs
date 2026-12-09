@@ -7,7 +7,7 @@ let html=await fs.readFile(path.resolve('app/src/main/assets/index.html'),'utf8'
 // Test-only instrumentation inserted into the served HTML copy, never into the APK source.
 const testHookAnchor='if(db.settings.pin){/* app starts unlocked; lock is explicit */}';
 if(!html.includes(testHookAnchor))throw new Error('Test hook anchor not found in fixture source.');
-html=html.replace(testHookAnchor,'window.__testMonthlyDebtAnalysis=(...args)=>monthlyDebtAnalysis(...args);\n'+testHookAnchor);
+html=html.replace(testHookAnchor,'window.__testMonthlyDebtAnalysis=(...args)=>monthlyDebtAnalysis(...args);\nwindow.__testSimpleOutstandingItems=(...args)=>simpleOutstandingItems(...args);\n'+testHookAnchor);
 const nocturneCss=await fs.readFile(path.resolve('app/src/main/assets/assets/css/nocturne-legacy.css'),'utf8');
 const activity=await fs.readFile(path.resolve('app/src/main/java/com/spidernet/accounting/MainActivity.kt'),'utf8');
 const server=http.createServer((req,res)=>{
@@ -360,6 +360,7 @@ await tab('settings');await page.locator('#startDate').fill(startBefore);await p
  check(!!secondPeriod&&secondPeriod.openingCash===firstSnapshot.cash.closing&&secondPeriod.previousPeriodId===firstPeriod.id,'ترحيل النقد الختامي كرصيد افتتاحي للفترة التالية');
  // A new-period receipt explicitly identifies old origin and actual collection periods.
  await tab('pos');await action('payment-to:'+posId);
+ check(await page.locator('#dataForm [name="allocationMode"]').inputValue()==='unallocated','التحصيل الجديد يبدأ افتراضيًا غير مخصص ويتطلب قرار تخصيص صريح');
  await fill({date:'2026-11-01',posId,amount:'20',method:'transfer',allocationMode:'fifo',note:'تحصيل دين أكتوبر في نوفمبر'});
  check(await submit(),'تسجيل تحصيل دين سابق في الفترة الجديدة');
  data=await db();const newPayment=data.payments[data.payments.length-1];
@@ -383,8 +384,29 @@ await tab('settings');await page.locator('#startDate').fill(startBefore);await p
  },periodDebt.id);
  check(Math.abs(allocationAfter.remaining-allocationBefore.remaining)<0.01&&Math.abs(allocationAfter.gross-allocationBefore.gross)<0.01,'عدم توزيع التحصيل غير المخصص على رصيد فاتورة بعينها');
  check(Math.abs((allocationAfter.unallocated-allocationBefore.unallocated)-15)<0.01&&Math.abs(allocationAfter.net-(allocationBefore.net-15))<0.01,'إظهار التحصيل غير المخصص منفصلًا وخصمه من صافي ذمم نقطة البيع فقط');
+ check(Math.abs(await page.evaluate(({pointId,sourceId})=>{
+  const item=window.__testSimpleOutstandingItems(pointId).find(x=>String(x.sourceId)===String(sourceId));
+  return Number(item?.remaining??NaN);
+ },{pointId:posId,sourceId:periodDebt.id})-allocationAfter.remaining)<0.01,'كشف نقطة البيع لا يوزع التحصيل غير المخصص على الفاتورة عند عرض تفاصيلها');
+ await tab('pos');await action('open-pos:'+posId);
+ const statementText=await page.locator('#view').innerText();
+ check(statementText.includes('تحصيلات غير مخصصة لفواتير')&&statementText.includes('رصيد منفصل للعميل')&&!statementText.includes('تُوزّع للعرض على أقدم المستحقات أولًا'),'كشف نقطة البيع يوضح التحصيل غير المخصص دون وصف FIFO مضلل');
+ // A credit balance at one POS must not offset another POS's open invoice balance.
+ const crossPosId='cross-pos-credit-regression-probe';
  allocationProbeDb=await db();
- allocationProbeDb.payments=allocationProbeDb.payments.filter(x=>x.id!=='unallocated-legacy-regression-probe');
+ allocationProbeDb.pos.push({id:crossPosId,name:'نقطة اختبار رصيد دائن',owner:'اختبار',phone:'777000099',area:'اختبار',address:'اختبار',note:'اختبار فصل الذمم'});
+ allocationProbeDb.deliveries.push({id:'cross-pos-debt-regression-probe',date:'2026-11-02',posId:crossPosId,cardId,qty:1,mode:'credit',unitPrice:40,amount:40,note:'دين نقطة مستقلة'});
+ allocationProbeDb.payments.push({id:'cross-pos-payment-regression-probe',date:'2026-11-03',posId:crossPosId,amount:70,method:'transfer',note:'رصيد دائن لنقطة مستقلة',collectionPeriodId:secondPeriod.id});
+ await page.evaluate(x=>localStorage.setItem('spidernet_accounting_v1',JSON.stringify(x)),allocationProbeDb);
+ await page.reload({waitUntil:'load'});
+ const crossPosAfter=await page.evaluate(()=>window.__testMonthlyDebtAnalysis('9999-12-31'));
+ check(Math.abs(crossPosAfter.outstanding-allocationAfter.net)<0.01&&Math.abs(crossPosAfter.customerCredit-30)<0.01,'منع مقاصة رصيد نقطة بيع دائنة مع ذمم نقطة بيع أخرى');
+ check(Math.abs(crossPosAfter.receivablesByPos[''+crossPosId].grossOutstanding-40)<0.01&&Math.abs(crossPosAfter.receivablesByPos[''+crossPosId].unallocated-70)<0.01,'إظهار الفواتير والتحصيل غير المخصص والرصيد الدائن لكل نقطة بيع على حدة');
+
+ allocationProbeDb=await db();
+ allocationProbeDb.payments=allocationProbeDb.payments.filter(x=>!['unallocated-legacy-regression-probe','cross-pos-payment-regression-probe'].includes(x.id));
+ allocationProbeDb.deliveries=allocationProbeDb.deliveries.filter(x=>x.id!=='cross-pos-debt-regression-probe');
+ allocationProbeDb.pos=allocationProbeDb.pos.filter(x=>x.id!=='cross-pos-credit-regression-probe');
  await page.evaluate(x=>localStorage.setItem('spidernet_accounting_v1',JSON.stringify(x)),allocationProbeDb);
  await page.reload({waitUntil:'load'});
  await tab('periods');
