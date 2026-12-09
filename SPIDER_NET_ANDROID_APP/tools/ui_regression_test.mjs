@@ -48,10 +48,10 @@ try{
  await page.setViewportSize({width:1440,height:1000});
 
  check(html.includes('SPIDER NET — Visual Identity 2026.11')&&html.includes('--accent:#0c9b6b')&&html.includes('spider-invoice'),'وجود نظام الهوية المرئية الجديد وقالب الفاتورة المنفصل');
- check(html.includes('nocturne-legacy.css')&&nocturneCss.includes('--accent:#7665A8')&&nocturneCss.includes('Premium print / invoice surfaces'),'ربط هوية Nocturne بواجهة التطبيق القديمة وقوالب الفواتير');
+ check(html.includes('nocturne-legacy.css')&&nocturneCss.includes('--accent:var(--sn-brand-primary)')&&nocturneCss.includes('Premium invoice, operation voucher, statement and monthly-report printing'),'ربط هوية Nocturne بواجهة التطبيق القديمة وقوالب الفواتير');
  check((await page.locator('html').getAttribute('data-theme'))==='light','الوضع الفاتح هو المظهر الافتراضي للهوية الجديدة');
  const nocturneLoaded=await page.evaluate(()=>({accent:getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),bg:getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()}));
- check(nocturneLoaded.accent.toLowerCase()==='#7665a8'&&nocturneLoaded.bg.toLowerCase()==='#f4f1fa','تحميل ألوان Nocturne الفعلية في واجهة 2.2.0 القديمة');
+ check(nocturneLoaded.accent.toLowerCase()==='#16233b'&&nocturneLoaded.bg.toLowerCase()==='#f5f7fa','تحميل ألوان Nocturne الفعلية في واجهة 2.2.0 القديمة');
   check(html.includes('SPIDER NET v2.2.0')&&!html.includes('SPIDER NET v2.1.4'),'إصدار القائمة الجانبية يطابق إصدار Android 2.2.0');
  check(await page.locator('#nav [data-tab="home"]').count()===1,'واجهة التنقل الأساسية جاهزة');
  check(activity.includes('import android.webkit.WebChromeClient')&&activity.includes('webView.webChromeClient = WebChromeClient()'),'معالجة نوافذ التنبيه والتأكيد والإدخال داخل Android');
@@ -390,7 +390,7 @@ await tab('settings');await page.locator('#startDate').fill(startBefore);await p
  },{pointId:posId,sourceId:periodDebt.id})-allocationAfter.remaining)<0.01,'كشف نقطة البيع لا يوزع التحصيل غير المخصص على الفاتورة عند عرض تفاصيلها');
  await tab('pos');await action('open-pos:'+posId);
  const statementText=await page.locator('#view').innerText();
- check(statementText.includes('تحصيلات غير مخصصة لفواتير')&&statementText.includes('رصيد منفصل للعميل')&&!statementText.includes('تُوزّع للعرض على أقدم المستحقات أولًا'),'كشف نقطة البيع يوضح التحصيل غير المخصص دون وصف FIFO مضلل');
+ check(statementText.includes('تحصيلات غير مخصصة لفواتير')&&statementText.includes('رصيدًا منفصلًا للعميل')&&!statementText.includes('تُوزّع للعرض على أقدم المستحقات أولًا'),'كشف نقطة البيع يوضح التحصيل غير المخصص دون وصف FIFO مضلل');
  // A credit balance at one POS must not offset another POS's open invoice balance.
  const crossPosId='cross-pos-credit-regression-probe';
  allocationProbeDb=await db();
