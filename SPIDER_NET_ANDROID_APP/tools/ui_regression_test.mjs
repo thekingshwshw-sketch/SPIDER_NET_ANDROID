@@ -393,6 +393,7 @@ await tab('settings');await page.locator('#startDate').fill(startBefore);await p
  check(statementText.includes('تحصيلات غير مخصصة لفواتير')&&statementText.includes('رصيدًا منفصلًا للعميل')&&!statementText.includes('تُوزّع للعرض على أقدم المستحقات أولًا'),'كشف نقطة البيع يوضح التحصيل غير المخصص دون وصف FIFO مضلل');
  // A credit balance at one POS must not offset another POS's open invoice balance.
  const crossPosId='cross-pos-credit-regression-probe';
+ const crossPosBefore=await page.evaluate(()=>window.__testMonthlyDebtAnalysis('9999-12-31'));
  allocationProbeDb=await db();
  allocationProbeDb.pos.push({id:crossPosId,name:'نقطة اختبار رصيد دائن',owner:'اختبار',phone:'777000099',area:'اختبار',address:'اختبار',note:'اختبار فصل الذمم'});
  allocationProbeDb.deliveries.push({id:'cross-pos-debt-regression-probe',date:'2026-11-02',posId:crossPosId,cardId,qty:1,mode:'credit',unitPrice:40,amount:40,note:'دين نقطة مستقلة'});
@@ -400,7 +401,7 @@ await tab('settings');await page.locator('#startDate').fill(startBefore);await p
  await page.evaluate(x=>localStorage.setItem('spidernet_accounting_v1',JSON.stringify(x)),allocationProbeDb);
  await page.reload({waitUntil:'load'});
  const crossPosAfter=await page.evaluate(()=>window.__testMonthlyDebtAnalysis('9999-12-31'));
- check(Math.abs(crossPosAfter.outstanding-allocationAfter.net)<0.01&&Math.abs(crossPosAfter.customerCredit-30)<0.01,'منع مقاصة رصيد نقطة بيع دائنة مع ذمم نقطة بيع أخرى');
+ check(Math.abs(crossPosAfter.outstanding-crossPosBefore.outstanding)<0.01&&Math.abs(crossPosAfter.customerCredit-crossPosBefore.customerCredit-30)<0.01,'منع مقاصة رصيد نقطة بيع دائنة مع ذمم نقطة بيع أخرى');
  check(Math.abs(crossPosAfter.receivablesByPos[''+crossPosId].grossOutstanding-40)<0.01&&Math.abs(crossPosAfter.receivablesByPos[''+crossPosId].unallocated-70)<0.01,'إظهار الفواتير والتحصيل غير المخصص والرصيد الدائن لكل نقطة بيع على حدة');
 
  allocationProbeDb=await db();
