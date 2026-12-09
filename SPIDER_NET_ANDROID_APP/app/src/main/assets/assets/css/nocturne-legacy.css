@@ -1,0 +1,218 @@
+/* SPIDER NET — Nocturne / Light / Dense / Premium
+   Tokens adapted from the supplied spider-net-3-theme.css.
+   Applied to the real 2.1.4-derived legacy selectors; data and accounting logic are untouched. */
+:root,
+html[data-brand="nocturne"][data-mode="light"][data-density="dense"]{
+  --sn-bg-canvas:#f5f7fa;
+  --sn-bg-surface:#ffffff;
+  --sn-bg-surface-alt:#eef2f6;
+  --sn-bg-hover:#e6ecf3;
+  --sn-bg-active:#dce6f2;
+
+  --sn-text-primary:#111827;
+  --sn-text-secondary:#374151;
+  --sn-text-muted:#6b7280;
+  --sn-text-inverse:#ffffff;
+
+  --sn-border-subtle:#d8e0e8;
+  --sn-border-strong:#b8c4d0;
+  --sn-focus-ring:#1d4ed8;
+
+  --sn-brand-primary:#16233b;
+  --sn-brand-primary-hover:#0f1829;
+  --sn-brand-accent:#0f766e;
+
+  --sn-status-success-bg:#ecfdf5;
+  --sn-status-success-fg:#065f46;
+  --sn-status-warn-bg:#fffbeb;
+  --sn-status-warn-fg:#92400e;
+  --sn-status-danger-bg:#fef2f2;
+  --sn-status-danger-fg:#991b1b;
+
+  --sn-font-sans:"Cairo","IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+  --sn-font-mono:"JetBrains Mono","Fira Code",ui-monospace,monospace;
+  --sn-fs-xs:.72rem;
+  --sn-fs-sm:.8125rem;
+  --sn-fs-md:.9rem;
+  --sn-fs-lg:1.05rem;
+  --sn-sp-1:2px;--sn-sp-2:4px;--sn-sp-3:6px;
+  --sn-sp-4:8px;--sn-sp-5:12px;--sn-sp-6:16px;
+  --sn-radius-sm:4px;--sn-radius-md:6px;--sn-radius-lg:8px;
+  --sn-row-height:32px;--sn-btn-height:30px;--sn-topbar-height:44px;
+  --sn-shadow-flat:0 1px 2px rgba(17,24,39,.05);
+
+  /* Compatibility bridge: the existing app uses these variables. */
+  --bg:var(--sn-bg-canvas);
+  --panel:var(--sn-bg-surface);
+  --panel2:var(--sn-bg-surface-alt);
+  --line:var(--sn-border-subtle);
+  --text:var(--sn-text-primary);
+  --muted:var(--sn-text-muted);
+  --accent:var(--sn-brand-primary);
+  --accent2:var(--sn-brand-accent);
+  --danger:var(--sn-status-danger-fg);
+  --warn:var(--sn-status-warn-fg);
+  --shadow:var(--sn-shadow-flat);
+  --navy:var(--sn-brand-primary);
+  --navy2:#223451;
+  --cyan:var(--sn-brand-accent);
+  --soft-blue:var(--sn-bg-active);
+  --soft-green:var(--sn-status-success-bg);
+  --soft-red:var(--sn-status-danger-bg);
+  --soft-purple:#eaf0f6;
+  color-scheme:light;
+}
+html[data-theme="light"]{
+  --bg:#f5f7fa;--panel:#fff;--panel2:#eef2f6;--line:#d8e0e8;
+  --text:#111827;--muted:#6b7280;--accent:#16233b;--accent2:#0f766e;
+  --danger:#991b1b;--warn:#92400e;--shadow:0 1px 2px rgba(17,24,39,.05);
+  --navy:#16233b;--navy2:#223451;--cyan:#0f766e;
+  --soft-blue:#dce6f2;--soft-green:#ecfdf5;--soft-red:#fef2f2;--soft-purple:#eaf0f6;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#111827;--panel:#1f2937;--panel2:#273548;--line:#3c4b60;
+  --text:#f9fafb;--muted:#b9c3d0;--accent:#dce6f2;--accent2:#5eead4;
+  --danger:#fca5a5;--warn:#fcd34d;--shadow:0 1px 2px rgba(0,0,0,.22);
+  --navy:#0b1424;--navy2:#17243a;--cyan:#5eead4;
+  --soft-blue:#27384f;--soft-green:#153b35;--soft-red:#44252b;--soft-purple:#27364b;
+  color-scheme:dark;
+}
+html{background:var(--bg);font-family:var(--sn-font-sans)}
+body{background:var(--bg);color:var(--text);font-family:var(--sn-font-sans);font-size:var(--sn-fs-sm);line-height:1.4}
+button,input,select,textarea{font-family:inherit}
+button{min-height:var(--sn-btn-height);border-radius:var(--sn-radius-sm)}
+button.primary,.button.primary{
+  background:var(--sn-brand-primary);border-color:var(--sn-brand-primary);
+  color:var(--sn-text-inverse);font-weight:700;
+}
+button.primary:hover,.button.primary:hover{background:var(--sn-brand-primary-hover);border-color:var(--sn-brand-primary-hover)}
+button.accent,.button.accent{background:var(--sn-brand-accent);border-color:var(--sn-brand-accent);color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--sn-focus-ring);outline-offset:1px;
+}
+input,select,textarea{
+  min-height:32px;padding:6px 9px;border-color:var(--sn-border-subtle);
+  border-radius:var(--sn-radius-sm);background:var(--panel);color:var(--text);
+}
+input:focus,select:focus,textarea:focus{border-color:var(--sn-focus-ring);box-shadow:0 0 0 2px rgba(29,78,216,.12)}
+.field{gap:4px;margin-bottom:9px}
+.field label{font-size:var(--sn-fs-xs);font-weight:650;color:var(--sn-text-secondary)}
+.topbar{
+  min-height:58px;height:58px;background:var(--panel);border-bottom:1px solid var(--line);
+  box-shadow:var(--sn-shadow-flat);border-radius:0 0 8px 8px;
+}
+.topbar-brand strong,.sidebar-brand b{letter-spacing:.02em}
+.brand-emblem{background:var(--sn-brand-primary);color:var(--sn-brand-accent);border-radius:6px}
+.brand-emblem svg{stroke:var(--sn-brand-accent)}
+.global-search{background:var(--panel2);border-color:var(--line)}
+.global-search input{background:transparent}
+.profile-chip,.icon-button{border-color:var(--line);background:var(--panel);color:var(--text)}
+.avatar{background:var(--sn-bg-active);color:var(--sn-brand-primary);font-weight:800}
+.sidebar{
+  background:linear-gradient(180deg,#223451,var(--sn-brand-primary) 60%);
+  color:#f9fafb;border-inline-start:1px solid rgba(255,255,255,.08);
+}
+.sidebar-brand{border-bottom-color:rgba(255,255,255,.12)}
+.sidebar-brand small,.sidebar-version,.nav-caption{color:#c5d0dc}
+.nav{
+  min-height:36px;padding:6px 9px;gap:8px;border-radius:4px;
+  color:#e6ecf3;border-color:transparent;background:transparent;
+}
+.sidebar .nav:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12)}
+.sidebar .nav.active{
+  color:#fff;background:rgba(15,118,110,.28);
+  border-color:rgba(94,234,212,.36);box-shadow:inset -3px 0 #0f766e;
+}
+.nav.active .nav-svg{color:#5eead4}
+.nav-copy small{color:#c5d0dc}
+.theme-switch{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);color:#f9fafb}
+.main{background:var(--bg)}
+.panel,.metric,.pos-card,.modal,.lockbox,.dashboard-welcome{
+  border-color:var(--line);box-shadow:var(--sn-shadow-flat);border-radius:6px;
+}
+.panel{padding:12px;background:var(--panel);margin-bottom:10px}
+.panel h3,.section-title h2,.dashboard-head h2{color:var(--text)}
+.metric{padding:10px;background:var(--panel);border-radius:6px}
+.metric-icon{background:var(--sn-bg-active);color:var(--sn-brand-primary);border-radius:4px}
+.metric .value,.metric-copy strong{color:var(--text);font-variant-numeric:tabular-nums}
+.dashboard-welcome{background:linear-gradient(115deg,#223451,var(--sn-brand-primary));color:#fff}
+.dashboard-welcome h1,.dashboard-welcome h2,.dashboard-welcome strong{color:#fff}
+.table-wrap,.pos-table-wrap{border-color:var(--line);background:var(--panel);border-radius:6px}
+table{background:var(--panel);font-size:var(--sn-fs-sm);font-variant-numeric:tabular-nums}
+th,td{
+  height:var(--sn-row-height);padding:var(--sn-sp-1) var(--sn-sp-3);
+  border-color:var(--line);color:var(--text);
+}
+th{background:var(--panel2);color:var(--sn-text-secondary);font-weight:700;font-size:var(--sn-fs-xs)}
+tbody tr:hover{background:var(--sn-bg-hover)}
+.badge{border-radius:4px;font-size:var(--sn-fs-xs)}
+.badge.ok{background:var(--sn-status-success-bg);color:var(--sn-status-success-fg)}
+.badge.warn{background:var(--sn-status-warn-bg);color:var(--sn-status-warn-fg)}
+.badge.bad{background:var(--sn-status-danger-bg);color:var(--sn-status-danger-fg)}
+.note{border-color:var(--line);background:var(--panel2);border-radius:6px}
+.note.warning{background:var(--sn-status-warn-bg);border-color:#f3d99a;color:var(--sn-status-warn-fg)}
+.note.danger-note{background:var(--sn-status-danger-bg);border-color:#fecaca;color:var(--sn-status-danger-fg)}
+.modal{background:var(--panel);border-radius:8px}
+.modal-head{border-bottom-color:var(--line)}
+.mobile-nav{background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -3px 12px rgba(17,24,39,.06)}
+.mobile-nav-item{color:var(--muted)}
+.mobile-nav-item.active{color:var(--sn-brand-accent);background:var(--sn-bg-active)}
+.footer{color:var(--muted)}
+/* Premium invoice, operation voucher, statement and monthly-report printing.
+   Keep the application's original live values and renderer; only restyle the resulting markup. */
+#billPrintSheet,.spider-invoice,.simple-statement,.print-receipt{
+  background:#fff!important;color:#111827!important;border:1px solid #b8c4d0!important;
+  border-radius:8px!important;box-shadow:none!important;
+}
+#billPrintSheet{padding:24px;max-width:860px;margin:12px auto}
+#billPrintSheet h1,.spider-invoice .invoice-brand b,.simple-statement-brand{color:#16233b!important}
+#billPrintSheet h2,.simple-statement h1,.invoice-title{color:#16233b!important}
+#billPrintSheet .print-grid,.invoice-parties,.invoice-meta{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+}
+#billPrintSheet .print-item,.invoice-party,.invoice-number-box{
+  background:#eef2f6;border:1px solid #d8e0e8;border-radius:4px;padding:8px;
+}
+#billPrintSheet .print-label{display:block;color:#6b7280;font-size:11px}
+#billPrintSheet .print-value{display:block;color:#111827;font-weight:700}
+#billPrintSheet .print-total,.invoice-grand-total,.simple-total,.invoice-total-card{
+  background:#dce6f2!important;color:#16233b!important;border:1px solid #b8c4d0!important;
+  border-radius:4px;padding:10px;font-weight:800;
+}
+#billPrintSheet .print-note,.invoice-note,.receipt-note{color:#374151!important;background:#f5f7fa;padding:9px;border-radius:4px}
+#billPrintSheet .print-signatures,.invoice-signatures,.receipt-signatures{
+  border-color:#d8e0e8!important;color:#374151!important;
+}
+.simple-statement{padding:16px!important;border-radius:8px!important}
+.simple-statement-head,.receipt-head,.invoice-brand-row{border-color:#16233b!important}
+.simple-statement-brand,.receipt-brand{color:#16233b!important}
+.simple-brand-mark,.invoice-brand-mark{background:#16233b!important;color:#fff!important}
+.simple-statement-section,.receipt-owner div,.receipt-summary,.receipt-due{
+  border-color:#d8e0e8!important;background:#fff!important;color:#111827!important;
+}
+.receipt-head{border-bottom:2px solid #16233b!important}
+.receipt-brand svg{stroke:#0f766e!important}
+.receipt-number,.receipt-owner small{color:#6b7280!important}
+.receipt-lines th,.invoice-table th{background:#eef2f6!important;color:#374151!important}
+.receipt-lines td,.invoice-table td{color:#111827!important;border-color:#d8e0e8!important}
+.invoice-accent{background:#0f766e!important}
+.invoice-status{background:#ecfdf5!important;color:#065f46!important;border-color:#a7f3d0!important}
+@media(max-width:700px){
+  th,td{padding:2px 6px}
+  .panel{padding:10px}
+  .section-title{gap:6px}
+  #billPrintSheet .print-grid{grid-template-columns:1fr}
+}
+@media print{
+  html,body{background:#fff!important;color:#111827!important}
+  #billPrintSheet,.spider-invoice,.simple-statement,.print-receipt,#monthlyPeriodPrintSheet{
+    display:block!important;background:#fff!important;color:#111827!important;
+    border:0!important;border-radius:0!important;box-shadow:none!important;
+  }
+  #billPrintSheet{max-width:100%!important;margin:0!important;padding:0!important}
+  #billPrintSheet .print-item,.invoice-party,.invoice-number-box{break-inside:avoid}
+  #billPrintSheet .print-total,.invoice-grand-total,.simple-total,.invoice-total-card{
+    background:#eef2f6!important;color:#16233b!important;print-color-adjust:exact;
+  }
+}
