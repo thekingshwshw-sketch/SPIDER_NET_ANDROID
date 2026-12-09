@@ -3,7 +3,11 @@ import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { chromium } from 'playwright';
-const html=await fs.readFile(path.resolve('app/src/main/assets/index.html'),'utf8');
+let html=await fs.readFile(path.resolve('app/src/main/assets/index.html'),'utf8');
+// Test-only instrumentation inserted into the served HTML copy, never into the APK source.
+const testHookAnchor='if(db.settings.pin){/* app starts unlocked; lock is explicit */}';
+if(!html.includes(testHookAnchor))throw new Error('Test hook anchor not found in fixture source.');
+html=html.replace(testHookAnchor,'window.__testMonthlyDebtAnalysis=(...args)=>monthlyDebtAnalysis(...args);\n'+testHookAnchor);
 const nocturneCss=await fs.readFile(path.resolve('app/src/main/assets/assets/css/nocturne-legacy.css'),'utf8');
 const activity=await fs.readFile(path.resolve('app/src/main/java/com/spidernet/accounting/MainActivity.kt'),'utf8');
 const server=http.createServer((req,res)=>{
@@ -364,7 +368,7 @@ await tab('settings');await page.locator('#startDate').fill(startBefore);await p
  check(newPayment.allocations.length>0&&newPayment.allocations.every(x=>x.originPeriodId===firstPeriod.id),'الحفاظ على الفترة الأصلية لكل دين تم تحصيله');
  // An unallocated receipt must remain separate from invoice allocations; it reduces only the aggregate receivable.
  const allocationBefore=await page.evaluate(sourceId=>{
-  const a=window.monthlyDebtAnalysis('9999-12-31');
+  const a=window.__testMonthlyDebtAnalysis('9999-12-31');
   const item=a.items.find(x=>String(x.sourceId)===String(sourceId));
   return {remaining:item?.remaining,gross:a.grossOutstanding,net:a.outstanding,unallocated:a.unallocatedAsOf};
  },periodDebt.id);
@@ -373,7 +377,7 @@ await tab('settings');await page.locator('#startDate').fill(startBefore);await p
  await page.evaluate(x=>localStorage.setItem('spidernet_accounting_v1',JSON.stringify(x)),allocationProbeDb);
  await page.reload({waitUntil:'load'});
  const allocationAfter=await page.evaluate(sourceId=>{
-  const a=window.monthlyDebtAnalysis('9999-12-31');
+  const a=window.__testMonthlyDebtAnalysis('9999-12-31');
   const item=a.items.find(x=>String(x.sourceId)===String(sourceId));
   return {remaining:item?.remaining,gross:a.grossOutstanding,net:a.outstanding,unallocated:a.unallocatedAsOf};
  },periodDebt.id);
