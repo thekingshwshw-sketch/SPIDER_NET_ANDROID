@@ -1092,9 +1092,8 @@ function simpleOutstandingItems(id){
    due.remaining-=applied;due.paidApplied+=applied;budget-=applied;
   }
  }
- const unallocated=sum(db.payments.filter(x=>x.posId===id),x=>Math.max(0,num(x.amount)-sum(Array.isArray(x.allocations)?x.allocations:[],a=>a.amount)));
- let available=unallocated;
- for(const due of dues){const applied=Math.min(due.remaining,available);due.remaining-=applied;due.paidApplied+=applied;available-=applied;if(available<=0.009)break;}
+ // Only saved invoice allocations reduce an invoice. Unallocated legacy receipts
+ // remain a separate customer-level credit and are never displayed as FIFO invoice payments.
  return dues.filter(x=>x.remaining>0.009);
 }
 function paySpecificDebt(sourceType,sourceId){
@@ -1121,7 +1120,7 @@ function posDetailView(id){
  const totalQty=sum(db.deliveries.filter(x=>x.posId===id),x=>x.qty);
  const cashSales=sum(db.deliveries.filter(x=>x.posId===id&&x.mode==='cash'),x=>x.amount);
  const creditSales=sum(db.deliveries.filter(x=>x.posId===id&&x.mode==='credit'),x=>x.amount)+sum(db.consignmentSettlements.filter(x=>x.posId===id),x=>x.soldQty*x.unitPrice);
- const debt=posDebt(id),outstanding=simpleOutstandingItems(id),has=posHasMovements(id);
+ const debt=posDebt(id),outstanding=simpleOutstandingItems(id),grossDebt=sum(outstanding,x=>x.remaining),unallocatedReceipts=sum(db.payments.filter(x=>x.posId===id),x=>Math.max(0,num(x.amount)-sum(Array.isArray(x.allocations)?x.allocations:[],a=>a.amount))),has=posHasMovements(id);
  const opRows=filtered.map(r=>{
   const printKind=r.group==='delivery'?'delivery':r.group==='payment'?'payment':'consignment';
   const deliveryRecord=r.group==='delivery'?db.deliveries.find(d=>String(d.id)===String(r.id)):null;const batchRef=deliveryRecord?(deliveryRecord.batchId||deliveryRecord.id):'';const edit=btn('طباعة السند','print-op:'+printKind+':'+r.id)+(deliveryRecord?' '+btn('فاتورة التسليم','print-batch-invoice:'+batchRef):'')+' '+(r.group==='delivery'?btn('تعديل','edit-delivery:'+r.id)+' '+btn('حذف','delete:delivery:'+r.id):r.group==='payment'?btn('تعديل','edit-payment:'+r.id)+' '+btn('حذف','delete:payment:'+r.id):r.group==='consignment-sale'||r.group==='consignment-return'?btn('حذف التسوية','delete:consignment:'+r.id):'');
@@ -1134,10 +1133,11 @@ function posDetailView(id){
  const receiptCashSales=sum(db.deliveries.filter(x=>x.posId===id&&x.mode==='cash'),x=>x.amount),receiptCreditSales=sum(db.deliveries.filter(x=>x.posId===id&&x.mode==='credit'),x=>x.amount)+sum(db.consignmentSettlements.filter(x=>x.posId===id),x=>x.soldQty*x.unitPrice),receiptCashPaid=sum(db.payments.filter(x=>x.posId===id&&x.method==='cash'),x=>x.amount),receiptTransferPaid=sum(db.payments.filter(x=>x.posId===id&&x.method==='transfer'),x=>x.amount);
  let reminder='';
  if(!has)reminder='<div class="simple-reminder neutral"><strong>لا توجد عمليات مسجلة بعد.</strong><p>عند تسجيل تسليم كروت أو تحصيل مبلغ، سيظهر ملخص الحساب هنا.</p></div>';
- else if(debt>0.009&&outstanding.length){
+ else if(outstanding.length){
   const rows=outstanding.map(x=>'<tr><td dir="ltr">'+esc(x.date)+'</td><td>'+esc(x.card)+'</td><td class="simple-numeric">'+x.qty+'</td><td class="simple-numeric">'+money(x.price)+'</td><td class="simple-numeric">'+money(x.amount)+'</td><td class="simple-numeric">'+money(x.paidApplied)+'</td><td class="simple-numeric"><strong>'+money(x.remaining)+'</strong></td><td class="no-print">'+btn('تسديد هذا الدين','pay-debt-'+x.sourceType+':'+x.sourceId,'primary')+'</td></tr>');
-  reminder='<div class="simple-reminder"><h3>تذكير بالمبلغ المتبقي</h3><p>المبلغ المستحق حاليًا: <strong>'+money(debt)+'</strong>.</p><p>المبيعات الآجلة ومبيعات الأمانة غير المسددة مرتبة من الأقدم إلى الأحدث. زر «تسديد هذا الدين» يسجل دفعة مرتبطة بالعملية المحددة دون حذف البيع الأصلي.</p>'+table(['تاريخ البيع','فئة الكرت','الكمية','سعر الكرت','إجمالي البيع','المسدد','المتبقي','الإجراء'],rows)+'<small>التحصيلات القديمة التي لم ترتبط بعملية محددة تُوزّع للعرض على أقدم المستحقات أولًا. الدفعات الجديدة من زر «تسديد هذا الدين» ترتبط بالعملية المحددة.</small></div>';
- }else if(debt<=0.009)reminder='<div class="simple-reminder settled"><strong>لا يظهر مبلغ آجل متبقٍ حسب الحركات المسجلة.</strong><p>قد تختلف النتيجة إذا كان هناك رصيد افتتاحي أو تحصيل غير مدخل.</p></div>';
+  reminder='<div class="simple-reminder"><h3>الفواتير المفتوحة والتحصيلات</h3><p>إجمالي أرصدة الفواتير المفتوحة: <strong>'+money(grossDebt)+'</strong>.</p><p>التحصيلات غير المخصصة لفاتورة: <strong>'+money(unallocatedReceipts)+'</strong>.</p><p>صافي الذمم على نقطة البيع: <strong>'+money(Math.max(0,debt))+'</strong>'+(debt< -0.009?' — رصيد دائن للعميل: <strong>'+money(-debt)+'</strong>':'')+'.</p><p>المبيعات الآجلة ومبيعات الأمانة تعرض برصيد كل عملية بعد التخصيص الصريح فقط. زر «تسديد هذا الدين» يسجل دفعة مرتبطة بالعملية المحددة دون حذف البيع الأصلي.</p>'+table(['تاريخ البيع','فئة الكرت','الكمية','سعر الكرت','إجمالي البيع','المسدد صراحة','المتبقي','الإجراء'],rows)+'<small>التحصيل غير المخصص يبقى رصيدًا منفصلًا للعميل؛ لا يُوزّع تلقائيًا على أقدم فاتورة ولا يغيّر رصيد أي فاتورة حتى يتم ربطه صراحة.</small></div>';
+ }else if(unallocatedReceipts>0.009)reminder='<div class="simple-reminder settled"><strong>لا توجد فواتير مفتوحة بعد التخصيص الصريح.</strong><p>يوجد تحصيل غير مخصص بقيمة '+money(unallocatedReceipts)+'؛ راجعه بوصفه رصيدًا دائنًا للعميل، ولا تعتبره تسديدًا لفاتورة محددة.</p></div>';
+ else if(debt<=0.009)reminder='<div class="simple-reminder settled"><strong>لا يظهر مبلغ آجل متبقٍ حسب الحركات المسجلة.</strong><p>قد تختلف النتيجة إذا كان هناك رصيد افتتاحي أو تحصيل غير مدخل.</p></div>';
  else reminder='<div class="simple-reminder"><strong>المبلغ المتبقي: '+money(debt)+'</strong><p>تعذر تفصيل المبلغ بالكامل من العمليات الظاهرة. راجع الحركات وأي رصيد سابق غير مدخل.</p></div>';
  const summary=[
   '<tr><td>قيمة الكروت المدفوعة وقت الاستلام</td><td class="simple-numeric">'+money(sum(filtered.filter(x=>x.group==='delivery'&&x.kind==='بيع نقدي'),x=>x.amount))+'</td><td>مدفوعة عند التسليم، ولا تضاف إلى الدين الآجل</td></tr>',
@@ -1145,6 +1145,7 @@ function posDetailView(id){
   '<tr><td>المبلغ المستلم نقدًا</td><td class="simple-numeric">'+money(sum(filtered.filter(x=>x.group==='payment'&&x.method==='نقدًا'),x=>x.amount))+'</td><td>المبالغ التي وصلت نقدًا</td></tr>',
   '<tr><td>المبلغ المستلم عبر المحفظة أو التحويل</td><td class="simple-numeric">'+money(sum(filtered.filter(x=>x.group==='payment'&&x.method!=='نقدًا'),x=>x.amount))+'</td><td>المبالغ المحصلة عبر المحفظة أو التحويل</td></tr>',
   '<tr class="simple-total"><td>مجموع التحصيلات</td><td class="simple-numeric">'+money(sum(filtered.filter(x=>x.group==='payment'),x=>x.amount))+'</td><td>النقد والمحفظة معًا</td></tr>',
+  '<tr><td>منها: تحصيلات غير مخصصة لفواتير</td><td class="simple-numeric">'+money(unallocatedReceipts)+'</td><td>رصيد عميل منفصل لا يخفض فاتورة بعينها قبل التخصيص الصريح</td></tr>',
   '<tr class="simple-balance"><td><strong>'+(debt>0.009?'المبلغ المتبقي حتى الآن':'الرصيد الآجل الحالي')+'</strong></td><td class="simple-numeric"><strong>'+(has?money(Math.max(0,debt)):'غير محدد')+'</strong></td><td>'+(has?(debt>0.009?'محسوب من الحركات المسجلة':'لا يوجد دين مسجل؛ لا يشمل رصيدًا افتتاحيًا غير مدخل'):'لم تسجل حركات بعد')+'</td></tr>'
  ];
  return '<div class="section-title no-print"><h2>كشف حساب نقطة البيع</h2><div class="actions">'+btn('← كل نقاط البيع','back-pos')+btn('تعديل بيانات النقطة','edit-pos:'+id)+(db.deliveries.some(x=>x.posId===id&&x.mode==='consignment')?btn('تسوية الأمانة','consign-to:'+id):'')+btn('طباعة / حفظ PDF','print-pos','primary')+btn('حفظ الكشف كصورة','image-pos')+'</div></div>'+
@@ -1648,7 +1649,7 @@ function addPayment(posId=null){
   field('نقطة البيع','posId','text',posId||db.pos[0].id,optsPos(),true),
   field('المبلغ المحصّل','amount','number',0,null,true),
   field('طريقة التحصيل','method','text','cash',[['cash','نقدًا'],['transfer','تحويل/محفظة']],true),
-  field('طريقة تخصيص المبلغ','allocationMode','text','fifo',[['fifo','تخصيص صريح لأقدم الديون المتبقية'],['unallocated','إبقاء المبلغ غير مخصص — يحتاج مراجعة']],true),
+  field('طريقة تخصيص المبلغ','allocationMode','text','unallocated',[['unallocated','إبقاء المبلغ غير مخصص — يحتاج مراجعة'],['fifo','تخصيص صريح لأقدم الديون المتبقية']],true),
   textArea('ملاحظات / رقم مرجع','note','')
  ],d=>{
   const amount=Number(d.amount);
@@ -2237,6 +2238,7 @@ function monthlyDebtAnalysis(asOfDate,collectFrom='',collectTo=''){
  });
  dues.sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.sourceId).localeCompare(String(b.sourceId)));
  let legacyUnapplied=0,unallocatedAsOf=0,allocationWarnings=0,collectionsTotal=0,collectionsOld=0,collectionsCurrent=0;
+ const unallocatedByPos=Object.create(null);
  const payments=(db.payments||[]).filter(x=>validDateValue(x.date)&&x.date<=asOfDate).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.id).localeCompare(String(b.id)));
  const collectInWindow=p=>(!collectFrom||p.date>=collectFrom)&&(!collectTo||p.date<=collectTo);
  for(const payment of payments){
@@ -2266,16 +2268,35 @@ function monthlyDebtAnalysis(asOfDate,collectFrom='',collectTo=''){
   if(budget>0.009){
    allocationWarnings++;
    unallocatedAsOf+=budget;
+   const posKey=String(payment.posId??'');
+   unallocatedByPos[posKey]=(unallocatedByPos[posKey]||0)+budget;
    if(collectInWindow(payment))legacyUnapplied+=budget;
   }
  }
  const grossOutstanding=dues.reduce((n,x)=>n+x.remaining,0);
- const netReceivables=grossOutstanding-unallocatedAsOf;
+ // Customer balances must never be offset against another POS account.
+ const grossByPos=Object.create(null);
+ for(const due of dues){
+  const key=String(due.posId??'');
+  grossByPos[key]=(grossByPos[key]||0)+due.remaining;
+ }
+ const receivablesByPos={};
+ let outstanding=0,customerCredit=0;
+ const posKeys=new Set([...Object.keys(grossByPos),...Object.keys(unallocatedByPos)]);
+ for(const key of posKeys){
+  const gross=Number(grossByPos[key]||0),unallocated=Number(unallocatedByPos[key]||0);
+  const open=Math.max(0,gross-unallocated),credit=Math.max(0,unallocated-gross);
+  receivablesByPos[key]={grossOutstanding:gross,unallocated, outstanding:open,customerCredit:credit};
+  outstanding+=open;
+  customerCredit+=credit;
+ }
+ const netReceivables=outstanding-customerCredit;
  return {
   items:dues,grossOutstanding,unallocatedAsOf,
-  customerCredit:Math.max(0,-netReceivables),
+  unallocatedByPos:Object.fromEntries(Object.entries(unallocatedByPos)),
+  receivablesByPos,customerCredit,netReceivables,
   legacyUnapplied,allocationWarnings,collectionsTotal,collectionsOld,collectionsCurrent,
-  outstanding:Math.max(0,netReceivables)
+  outstanding
  };
 }
 function monthlyStockAtDate(locationType,locationId,cardId,date){
