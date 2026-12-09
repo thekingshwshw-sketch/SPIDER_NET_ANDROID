@@ -1105,7 +1105,7 @@ function paySpecificDebt(sourceType,sourceId){
   if(!validDateValue(d.date))return alert('أدخل تاريخ سداد صحيحًا.'),false;
   if(!Number.isFinite(amount)||amount<=0)return alert('أدخل مبلغًا أكبر من صفر.'),false;
   if(amount>due.remaining+0.009)return alert('المبلغ أكبر من المتبقي لهذا الدين ('+money(due.remaining)+').'),false;
-  if(amount>Math.max(0,posDebt(id))+0.009)return alert('المبلغ أكبر من إجمالي الدين الحالي ('+money(Math.max(0,posDebt(id)))+').'),false;
+  // Validate against this invoice's remaining balance only. Unallocated customer credit is not an invoice payment.
   const label=due.card+' / تاريخ البيع '+due.date+' / كمية '+due.qty;
   db.payments.push({id:uid(),date:d.date,posId:id,amount,method:d.method,note:d.note||('سداد دين: '+label),allocations:[{sourceType,sourceId,amount,originPeriodId:monthlyPeriodForDate(due.date)?.id||null}],collectionPeriodId:monthlyPeriodForDate(d.date)?.id||null});
   addAudit('تسجيل سداد دين محدد',p.name+' / '+label+' / '+money(amount)+' / '+(d.method==='transfer'?'محفظة':'نقدًا'));return persist();
