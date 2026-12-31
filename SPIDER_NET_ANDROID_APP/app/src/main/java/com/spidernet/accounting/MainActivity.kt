@@ -1,6 +1,8 @@
 package com.spidernet.accounting
 
 import android.content.Context
+import android.graphics.Color
+import android.os.Build
 import android.net.Uri
 import android.print.PrintAttributes
 import android.print.PrintManager
@@ -116,6 +118,13 @@ class MainActivity : ComponentActivity() {
 
     inner class BackupBridge {
         @JavascriptInterface
+        fun setSystemTheme(theme: String) {
+            if (theme != "light" && theme != "dark") return
+            runOnUiThread { updateSystemBars(theme) }
+        }
+
+
+        @JavascriptInterface
         fun saveBackup(json: String, fileName: String) {
             runOnUiThread {
                 pendingJsonExport = false
@@ -190,6 +199,32 @@ class MainActivity : ComponentActivity() {
             runOnUiThread {
                 openBackupDocument.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
             }
+        }
+    }
+
+    private fun updateSystemBars(theme: String) {
+        val isLight = theme == "light"
+        window.statusBarColor = Color.parseColor(if (isLight) "#F0F1E8" else "#0C1410")
+        window.navigationBarColor = Color.parseColor(if (isLight) "#F0F1E8" else "#0C1410")
+
+        var flags = window.decorView.systemUiVisibility
+        flags = if (isLight) {
+            flags or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        } else {
+            flags and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            flags = if (isLight) {
+                flags or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            } else {
+                flags and View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
+            }
+        }
+        window.decorView.systemUiVisibility = flags
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
         }
     }
 
@@ -302,6 +337,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        updateSystemBars("dark")
         webView = WebView(this)
         rootContainer = FrameLayout(this)
         rootContainer.addView(webView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
