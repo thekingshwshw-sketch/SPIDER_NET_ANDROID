@@ -557,17 +557,275 @@ tbody tr:hover{background:#0a2a42!important}
 .simple-brand-mark svg{width:30px;height:30px;fill:none;stroke:#4DB8E8;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media print{.simple-brand-mark{background:#153b60!important}.simple-brand-mark svg{stroke:#4DB8E8!important}}
 
+
+/* SPIDER NET 2.4.1 — Carbon / Citron / Porcelain identity system */
+:root{
+ --bg:#F0F1E8;--panel:#FCFDF8;--panel2:#E8ECE1;--line:#D7DED1;
+ --text:#202D23;--muted:#68766A;--accent:#496C35;--accent2:#BDE36B;
+ --danger:#B84C4C;--warn:#A96F2C;--shadow:0 12px 34px rgba(27,42,26,.075);
+ --soft-blue:#E8EEE1;--soft-green:#E5F0DD;--soft-red:#F8E8E4;--soft-purple:#EFECE4;
+ --sn-ink:#142018;--sn-citron:#C9EF73;--sn-border:#D9E0D3;color-scheme:light
+}
+html[data-theme="light"]{
+ --bg:#F0F1E8;--panel:#FCFDF8;--panel2:#E8ECE1;--line:#D7DED1;--text:#202D23;--muted:#68766A;
+ --accent:#496C35;--accent2:#BDE36B;--danger:#B84C4C;--warn:#A96F2C;--shadow:0 12px 34px rgba(27,42,26,.075);
+ --soft-blue:#E8EEE1;--soft-green:#E5F0DD;--soft-red:#F8E8E4;--soft-purple:#EFECE4;color-scheme:light
+}
+html[data-theme="dark"]{
+ --bg:#0C1410;--panel:#131E17;--panel2:#1A2A20;--line:#2B3B30;--text:#EEF3E9;--muted:#A5B2A3;
+ --accent:#C9EF73;--accent2:#8DBB56;--danger:#F17B72;--warn:#E2B36B;--shadow:0 14px 38px rgba(0,0,0,.28);
+ --soft-blue:#24342A;--soft-green:#1F3828;--soft-red:#452A27;--soft-purple:#34352A;color-scheme:dark
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-width:320px;background:var(--bg);color:var(--text);font-family:Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.62;letter-spacing:0}
+button,input,select,textarea{font:inherit}
+button{min-height:44px;border:1px solid var(--line);border-radius:9px;padding:10px 15px;background:var(--panel);color:var(--text);font-weight:700;cursor:pointer;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+button:hover{border-color:var(--accent);box-shadow:0 5px 16px rgba(50,75,39,.11)}
+button:active{transform:translateY(1px)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--accent2) 60%,transparent);outline-offset:2px}
+button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+button.primary,.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+html[data-theme="dark"] button.primary,html[data-theme="dark"] .primary{background:var(--accent);color:#162014;border-color:var(--accent)}
+button.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 38%,var(--line));background:transparent}
+input,select,textarea{width:100%;min-width:0;min-height:46px;padding:12px 13px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 23%,transparent)}
+a{color:var(--accent)}
+.app.sn-app{width:100%;max-width:none;min-height:100dvh;margin:0;padding:0 22px;display:flex;flex-direction:column;gap:0;background:var(--bg)}
+.topbar.sn-topbar{position:sticky;z-index:30;top:0;min-height:82px;height:auto;margin:0 -22px 18px;padding:12px 24px;display:grid;grid-template-columns:minmax(225px,1fr) minmax(220px,430px) minmax(340px,1.2fr);align-items:center;gap:20px;background:var(--panel);border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:0 4px 16px rgba(20,35,20,.035)}
+.sn-brand-lock{display:flex;align-items:center;gap:11px;min-width:0}
+.sn-mark{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:13px;background:var(--sn-ink);color:var(--sn-citron);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+.sn-mark svg{width:29px;height:29px;display:block}
+.sn-brand-copy{display:flex;flex-direction:column;gap:0}
+.sn-brand-copy strong,.sn-sidebar-brand b{font-size:19px;line-height:1.1;letter-spacing:1.5px;font-weight:900;color:var(--text)}
+.sn-brand-copy strong span,.sn-sidebar-brand b span,.sn-lockbox h2 span{color:var(--accent)}
+.sn-brand-copy small,.sn-sidebar-brand small{font-size:9px;letter-spacing:1.35px;color:var(--muted);font-weight:700}
+.sn-menu-button{display:none!important}
+.global-search.sn-search{height:47px;min-width:0;display:flex;align-items:center;gap:10px;padding:0 13px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+.sn-search>svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:1.8}
+.sn-search input{height:43px;min-height:43px;border:0!important;background:transparent!important;box-shadow:none!important;padding:5px 0;font-size:13px}
+.sn-search kbd{white-space:nowrap;font-size:9px;letter-spacing:1px;padding:3px 6px;border:1px solid var(--line);border-radius:4px;color:var(--muted)}
+.top-user.sn-top-actions{display:flex;align-items:center;justify-content:flex-start;gap:7px;min-width:0}
+.sn-offline{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;margin-inline-end:5px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:10px;white-space:nowrap}
+.sn-offline i{width:7px;height:7px;background:#79A84C;border-radius:50%;box-shadow:0 0 0 3px color-mix(in srgb,#79A84C 18%,transparent)}
+.sn-profile{min-width:0;display:flex;align-items:center;gap:8px;margin-inline-end:auto;padding:4px 8px;border:0;background:transparent;text-align:right}
+.sn-profile .avatar{display:grid;place-items:center;width:35px;height:35px;background:var(--panel2);border-radius:9px;color:var(--accent);font-weight:900}
+.sn-profile b{display:block;font-size:12px}.sn-profile small{display:block;font-size:10px;color:var(--muted)}
+.top-user .icon-button{width:42px;height:42px;min-height:42px;flex:0 0 42px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--muted);font-size:16px}
+.top-user .icon-button svg,.menu-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.notification-button{position:relative}.notification-count{position:absolute;top:-5px;inset-inline-end:-5px;min-width:16px;height:16px;display:grid;place-items:center;border-radius:5px;background:var(--accent2);color:#192318;font-size:9px;font-weight:900;border:1px solid var(--panel)}
+.layout.sn-layout{display:grid;grid-template-columns:258px minmax(0,1fr);gap:20px;align-items:start;flex:1;min-height:calc(100dvh - 120px)}
+.sidebar.sn-sidebar{position:sticky;top:100px;align-self:start;height:calc(100dvh - 122px);min-height:560px;overflow:auto;display:flex;flex-direction:column;padding:17px 13px 13px;background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}
+.sn-sidebar-brand{display:flex;align-items:center;gap:10px;padding:4px 5px 17px;border-bottom:1px solid var(--line)}
+.sn-sidebar-brand .sn-mark{width:39px;height:39px;flex-basis:39px;border-radius:10px}
+.sn-sidebar-brand .sn-mark svg{width:25px;height:25px}
+.sn-sidebar-brand>div{display:flex;flex-direction:column;gap:3px}
+.sn-sidebar-brand b{font-size:16px}.sn-sidebar-brand small{font-size:8px}
+.sn-sidebar-brand .close-menu{display:none}
+.sn-workspace{margin:15px 2px 13px;padding:12px 12px 11px;background:var(--bg);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;gap:3px}
+.sn-workspace span{font-size:9px;color:var(--muted);font-weight:800}
+.sn-workspace strong{font-size:12px;font-weight:800;color:var(--text)}
+.sn-workspace small{font-size:9px;color:var(--muted)}
+.nav-list{display:flex;flex-direction:column;gap:14px;flex:1}
+.sn-nav-group{display:flex;flex-direction:column;gap:4px}
+.sn-nav-heading{padding:0 11px 4px;font-size:9px;font-weight:900;letter-spacing:.8px;color:var(--muted)}
+.nav-list .nav{width:100%;min-height:46px;display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted);text-align:right;box-shadow:none}
+.nav-list .nav:hover{background:var(--bg);color:var(--text);border-color:var(--line)}
+.nav-list .nav.active{background:color-mix(in srgb,var(--accent2) 19%,var(--panel));border-color:color-mix(in srgb,var(--accent) 26%,var(--line));color:var(--text);position:relative}
+.nav-list .nav.active:before{content:"";position:absolute;inset-block:8px;inset-inline-start:-1px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+.nav-svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.nav-copy{display:flex;flex-direction:column;align-items:flex-start;gap:0;flex:1;min-width:0}
+.nav-copy b{font-size:11px;font-weight:800}
+.nav-copy small{font-size:9px;color:var(--muted)}
+.nav-chevron{font-size:17px;opacity:.5}
+.sn-sidebar-bottom{margin-top:15px;padding-top:12px;border-top:1px solid var(--line)}
+.theme-switch{width:100%;min-height:42px;display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);text-align:right;font-size:11px}
+.theme-switch .theme-copy{flex:1}
+.switch-dot{width:24px;height:14px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);position:relative}
+.switch-dot:after{content:"";position:absolute;width:8px;height:8px;top:2px;inset-inline-start:3px;border-radius:50%;background:var(--accent);transition:transform .2s}
+html[data-theme="dark"] .switch-dot:after{transform:translateX(9px)}
+.sidebar-version{padding:11px 7px 0;text-align:center;font-size:8px;line-height:1.7;color:var(--muted);letter-spacing:.6px}
+.main.sn-main{min-width:0;max-width:1680px;width:100%;padding:4px 3px 34px;margin:0 auto}
+.sn-page{animation:sn-enter .22s ease both}
+@keyframes sn-enter{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+.section-title.sn-page-heading{min-height:84px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 17px;padding:0 0 15px;border-bottom:1px solid var(--line)}
+.sn-heading-copy{display:flex;flex-direction:column;gap:4px}
+.sn-eyebrow{font-size:9px;letter-spacing:1.6px;font-weight:900;color:var(--accent);text-transform:uppercase}
+.section-title.sn-page-heading h2{margin:0;font-size:26px;line-height:1.25;letter-spacing:-.5px;font-weight:900;color:var(--text)}
+.actions,.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.actions button,.toolbar button{min-height:42px;border-radius:7px;font-size:11px;padding:9px 13px}
+.panel{position:relative;margin:0 0 15px;padding:17px 18px;background:var(--panel);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow);overflow:hidden}
+.panel:before{content:"";position:absolute;top:0;inset-inline-start:0;width:42px;height:2px;background:var(--accent2)}
+.panel h3{margin:0 0 13px;font-size:14px;font-weight:900;letter-spacing:-.15px;color:var(--text)}
+.panel h4{font-size:12px;font-weight:900}
+.metric,.dash-metric{min-width:0;padding:17px 17px 15px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);display:flex;align-items:flex-start;gap:12px}
+.metric .value,.metric .metric-copy .value{font-size:clamp(19px,2vw,27px);line-height:1.28;letter-spacing:-.5px;font-weight:900;color:var(--text);overflow-wrap:anywhere}
+.metric .label,.metric .metric-copy .label{font-size:10px;color:var(--muted);font-weight:800}
+.metric .hint,.metric .metric-copy .hint{font-size:9px;line-height:1.45;color:var(--muted);margin-top:5px}
+.metric-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;background:var(--soft-blue);color:var(--accent);border-radius:8px}
+.metric-icon .nav-svg{width:19px;height:19px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:15px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field{min-width:0;display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:11px;font-weight:800;color:var(--text)}
+.field small,.field-hint{font-size:9px;color:var(--muted)}
+.form-grid .wide{grid-column:1/-1}
+.table-wrap{width:100%;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.table-wrap table{width:100%;border-collapse:separate;border-spacing:0;min-width:680px;font-size:10.5px}
+.table-wrap thead th{position:sticky;top:0;padding:12px 11px;background:var(--panel2);color:var(--muted);font-size:9px;font-weight:900;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+.table-wrap tbody td{padding:11px;border-bottom:1px solid var(--line);color:var(--text);vertical-align:middle;text-align:right}
+.table-wrap tbody tr:last-child td{border-bottom:0}
+.table-wrap tbody tr:nth-child(even){background:color-mix(in srgb,var(--panel2) 33%,transparent)}
+.table-wrap tbody tr:hover{background:color-mix(in srgb,var(--accent2) 10%,var(--panel))}
+.table-wrap td small{display:block;color:var(--muted);font-size:9px}
+.table-wrap td button{min-height:34px;padding:6px 9px;border-radius:6px;font-size:9px;white-space:nowrap}
+.table-wrap .empty{padding:25px!important;text-align:center;color:var(--muted)}
+.status-pill,.badge{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:4px 8px;border-radius:5px;font-size:9px;font-weight:800;border:1px solid var(--line);background:var(--panel2);color:var(--muted)}
+.status-pill.is-active,.badge.ok{background:var(--soft-green);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 24%,var(--line))}
+.status-pill.is-unknown,.badge.warn{background:color-mix(in srgb,var(--warn) 12%,var(--panel));color:var(--warn)}
+.note{padding:13px 15px;border:1px solid var(--line);border-inline-start:3px solid var(--accent);border-radius:7px;background:var(--panel2);color:var(--text);font-size:11px;margin:0 0 14px}
+.note.warning{border-inline-start-color:var(--warn)}.note.danger-note{border-inline-start-color:var(--danger)}
+.note p{margin:5px 0}
+.pos-list,.dashboard-section{margin-bottom:15px}
+.dashboard-section{padding:17px;background:var(--panel);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow)}
+.dashboard-section h3{font-size:14px;font-weight:900}
+.section-title .actions{justify-content:flex-start}
+.modal-back{background:rgba(6,13,8,.64);backdrop-filter:blur(7px);z-index:100}
+.modal.sn-modal{width:min(720px,calc(100vw - 26px));max-height:88dvh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 24px 70px rgba(0,0,0,.27);padding:20px}
+.sn-modal .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sn-modal .modal-head small{font-size:8px;letter-spacing:1.2px;color:var(--accent);font-weight:900}
+.sn-modal .modal-head h3{margin:2px 0 0;font-size:18px;font-weight:900}
+.sn-modal #modalClose{width:37px;min-height:37px;padding:0;border:0;background:var(--panel2);font-size:22px}
+.sn-lock{z-index:200;background:var(--bg)}
+.sn-lockbox{width:min(390px,calc(100vw - 30px));padding:30px 26px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);text-align:center}
+.sn-lockbox .sn-mark{margin:0 auto 12px}
+.sn-lock-kicker{font-size:8px;letter-spacing:1.7px;color:var(--muted);font-weight:900}
+.sn-lockbox h2{margin:7px 0;font-size:25px;letter-spacing:1px}
+.sn-lockbox .field{text-align:right;margin:18px 0}
+.footer.sn-footer{padding:12px 0 16px;text-align:center;color:var(--muted);font-size:9px}
+.mobile-nav.sn-mobile-nav{display:none}
+.nav-scrim{display:none}
+.hidden{display:none!important}
+@media(max-width:1120px){
+ .topbar.sn-topbar{grid-template-columns:1fr minmax(190px,340px) auto;gap:12px}
+ .sn-offline{display:none}
+ .layout.sn-layout{grid-template-columns:230px minmax(0,1fr);gap:14px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:800px){
+ .app.sn-app{padding:0 12px}
+ .topbar.sn-topbar{margin:0 -12px 12px;padding:10px 12px;min-height:66px;grid-template-columns:1fr auto;gap:7px}
+ .sn-menu-button{display:grid!important;width:40px;height:40px;min-height:40px;place-items:center;padding:0}
+ .sn-brand-lock{gap:7px}
+ .sn-brand-lock>.sn-mark{width:37px;height:37px;flex-basis:37px;border-radius:9px}
+ .sn-brand-lock>.sn-mark svg{width:24px}
+ .sn-brand-copy strong{font-size:15px}.sn-brand-copy small{font-size:7px;letter-spacing:.8px}
+ .global-search.sn-search{display:none}
+ .top-user.sn-top-actions{gap:5px}
+ .sn-profile{display:none}
+ .top-user .icon-button{width:37px;height:37px;min-height:37px;flex-basis:37px}
+ .top-user .desktop-action{display:none}
+ .layout.sn-layout{display:block;min-height:calc(100dvh - 125px)}
+ .sidebar.sn-sidebar{position:fixed;z-index:80;top:0;bottom:0;right:0;left:auto;width:min(310px,88vw);height:100dvh;min-height:0;border-radius:0 0 0 14px;transform:translateX(105%);transition:transform .25s ease;padding:17px 13px 18px}
+ body.nav-open .sidebar.sn-sidebar{transform:translateX(0)}
+ .sn-sidebar-brand .close-menu{display:grid;margin-inline-start:auto;width:36px;height:36px;min-height:36px;padding:0;place-items:center}
+ .nav-scrim{position:fixed!important;inset:0;z-index:75;background:rgba(0,0,0,.48)!important;border:0!important;border-radius:0!important;display:none!important}
+ body.nav-open .nav-scrim{display:block!important}
+ .main.sn-main{padding:4px 0 94px}
+ .section-title.sn-page-heading{min-height:70px;align-items:flex-start;flex-direction:column;gap:10px;padding-bottom:12px}
+ .section-title.sn-page-heading h2{font-size:22px}
+ .section-title .actions{width:100%}.section-title .actions button{flex:0 0 auto}
+ .panel{padding:13px;border-radius:9px}
+ .metric{padding:13px;gap:8px}
+ .metric .value{font-size:20px}
+ .mobile-nav.sn-mobile-nav{position:fixed;z-index:65;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));inset-inline:10px;bottom:max(9px,env(safe-area-inset-bottom));padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2)}
+ .mobile-nav-item{min-width:0;min-height:51px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:var(--muted)!important;font-size:9px!important;box-shadow:none!important}
+ .mobile-nav-item .nav-svg{width:17px;height:17px}
+ .mobile-nav-item.active{background:color-mix(in srgb,var(--accent2) 22%,var(--panel2))!important;color:var(--accent)!important}
+ .sn-footer{padding-bottom:83px!important}
+}
+@media(max-width:580px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .two,.form-grid{grid-template-columns:1fr}
+ .form-grid .wide{grid-column:auto}
+ .metric{min-height:100px;flex-direction:column;gap:7px}
+ .metric-icon{width:29px;height:29px;flex-basis:29px}
+ .metric .value{font-size:18px}
+ .actions{gap:6px}.actions button{min-height:42px;padding:8px 10px;font-size:10px}
+ .table-wrap{overflow:visible;border:0;background:transparent}
+ .table-wrap table{display:block;min-width:0;border:0;border-spacing:0}
+ .table-wrap thead{display:none}
+ .table-wrap tbody{display:grid;gap:9px}
+ .table-wrap tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:8px 10px;background:var(--panel)!important;border:1px solid var(--line);border-radius:9px;box-shadow:0 3px 12px rgba(0,0,0,.045)}
+ .table-wrap tbody td{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:7px 5px;border:0!important;font-size:10px;overflow-wrap:anywhere}
+ .table-wrap tbody td:before{content:attr(data-label);font-size:8px;line-height:1.3;font-weight:800;color:var(--muted)}
+ .table-wrap tbody td:last-child{grid-column:1/-1;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px;margin-top:4px;padding-top:8px;border-top:1px solid var(--line)!important}
+ .table-wrap tbody td:last-child:before{content:none}
+ .table-wrap tbody td[colspan]{grid-column:1/-1;display:block;text-align:center}
+ .table-wrap tbody td[colspan]:before{content:none}
+ .table-wrap tbody td button{min-height:38px;font-size:9px}
+ .table-wrap .empty{display:block!important}
+ .footer{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
 </style></head>
 <body>
-<div class="app" id="app">
-<header class="topbar" id="topbar">
-  <div class="topbar-brand"><button class="icon-button menu-toggle" id="menuToggle" aria-label="فتح القائمة">☰</button><div class="brand-emblem" aria-hidden="true"><svg viewBox="0 0 64 64" role="img" aria-label="SPIDER NET"><path d="M32 7 26 17l6 9 6-9-6-10Z" fill="#4DB8E8" stroke="#4DB8E8"/><path d="M26 19 17 13 20 27 9 32 22 36 17 49 29 41M38 19 47 13 44 27 55 32 42 36 47 49 35 41M26 27 17 23 22 32 15 41 27 38M38 27 47 23 42 32 49 41 37 38M29 24 25 36 32 47 39 36 35 24 32 19Z"/><path d="M32 47 26 57M32 47 38 57M22 35 9 46M42 35 55 46M20 27 6 23M44 27 58 23M26 18 20 7M38 18 44 7"/></svg></div><div class="brand-copy"><strong>SPIDER NET</strong><small>Smart Accounting System</small></div></div>
-  <div class="global-search"><span aria-hidden="true">⌕</span><input id="globalSearch" type="search" placeholder="ابحث عن نقطة بيع أو فئة كروت..." aria-label="بحث في نقاط البيع وفئات الكروت"><kbd>↵</kbd></div>
-  <div class="top-user"><button class="profile-chip" id="profileBtn" title="مدير النظام"><span class="avatar">م</span><span><b>مدير النظام</b><small>حساب محلي</small></span><span class="chevron">⌄</span></button><span class="top-divider"></span><button class="icon-button notification-button" id="notificationBtn" aria-label="التنبيهات" title="التنبيهات">♧<span id="notificationCount" class="notification-count">0</span></button><button class="icon-button" id="themeBtn" title="تبديل المظهر" aria-label="تبديل المظهر"><span class="theme-icon">☾</span></button><button class="icon-button" id="settingsBtn" title="الإعدادات" aria-label="الإعدادات">⚙</button><button class="icon-button" id="lockBtn" title="قفل النظام" aria-label="قفل النظام">▣</button><button class="icon-button desktop-action" id="backupBtn" title="نسخة احتياطية" aria-label="نسخة احتياطية">⇩</button><button class="icon-button desktop-action" id="restoreBtn" title="استعادة نسخة" aria-label="استعادة نسخة">⤴</button><button class="icon-button desktop-action" id="printBtn" title="طباعة / PDF" aria-label="طباعة / PDF">▤</button><input id="restoreFile" type="file" accept="application/json,.json" class="hidden"></div>
+<div class="app sn-app" id="app">
+<header class="topbar sn-topbar" id="topbar">
+  <div class="topbar-brand sn-brand-lock">
+    <button class="icon-button menu-toggle sn-menu-button" id="menuToggle" aria-label="فتح القائمة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <span class="brand-emblem sn-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M7 8h14v8H15v6h12v8H15v10H7V8Z" fill="currentColor"/><path d="M27 8h14v8H35v6h6v8H27V8Z" fill="currentColor" opacity=".62"/><path d="M27 34h14v6H27z" fill="currentColor" opacity=".9"/></svg></span>
+    <div class="brand-copy sn-brand-copy"><strong>SPIDER<span>NET</span></strong><small>FINANCIAL OPERATIONS SYSTEM</small></div>
+  </div>
+  <label class="global-search sn-search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3.5a7 7 0 1 0 4.4 12.4l5 5 1.4-1.4-5-5a7 7 0 0 0-5.8-11Z"/></svg>
+    <input id="globalSearch" type="search" placeholder="ابحث عن نقطة بيع أو فئة كروت..." aria-label="بحث في نقاط البيع وفئات الكروت">
+    <kbd>ENTER</kbd>
+  </label>
+  <div class="top-user sn-top-actions">
+    <span class="sn-offline"><i></i> محلي · دون اتصال</span>
+    <button class="profile-chip sn-profile" id="profileBtn" title="مدير النظام"><span class="avatar">م</span><span><b>مدير النظام</b><small>مساحة العمل</small></span></button>
+    <button class="icon-button notification-button" id="notificationBtn" aria-label="التنبيهات" title="التنبيهات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="notificationCount" class="notification-count">0</span></button>
+    <button class="icon-button" id="themeBtn" title="تبديل المظهر" aria-label="تبديل المظهر"><span class="theme-icon">◐</span></button>
+    <button class="icon-button" id="settingsBtn" title="الإعدادات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM19.4 15a8 8 0 0 0 0-6l2-1.2-2-3.4-2.2.9a8 8 0 0 0-5.2-1.5L11.4 1h-4l-.6 2.8a8 8 0 0 0-3.5 2l-2.1-.9-2 3.4 2 1.2a8 8 0 0 0 0 6l-2 1.2 2 3.4 2.1-.9a8 8 0 0 0 3.5 2l.6 2.8h4l.6-2.8a8 8 0 0 0 3.5-2l2.2.9 2-3.4-2.3-1.7Z"/></svg></button>
+    <button class="icon-button" id="lockBtn" title="قفل النظام" aria-label="قفل النظام"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V7a6 6 0 0 1 12 0v3M4 10h16v11H4zM12 14v3"/></svg></button>
+    <button class="icon-button desktop-action" id="backupBtn" title="نسخة احتياطية" aria-label="نسخة احتياطية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 19v2h16v-2"/></svg></button>
+    <button class="icon-button desktop-action" id="restoreBtn" title="استعادة نسخة" aria-label="استعادة نسخة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9m-5 5 5-5 5 5M4 5V3h16v2"/></svg></button>
+    <button class="icon-button desktop-action" id="printBtn" title="طباعة / PDF" aria-label="طباعة / PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M6 17H4V9h16v8h-2M7 14h10v7H7zM17 11h1"/></svg></button>
+    <input id="restoreFile" type="file" accept="application/json,.json" class="hidden">
+  </div>
 </header>
-<div class="layout"><aside class="sidebar" id="sidebar"><div class="sidebar-brand"><div class="brand-emblem"><svg viewBox="0 0 64 64" role="img" aria-label="SPIDER NET"><path d="M32 7 26 17l6 9 6-9-6-10Z" fill="#4DB8E8" stroke="#4DB8E8"/><path d="M26 19 17 13 20 27 9 32 22 36 17 49 29 41M38 19 47 13 44 27 55 32 42 36 47 49 35 41M26 27 17 23 22 32 15 41 27 38M38 27 47 23 42 32 49 41 37 38M29 24 25 36 32 47 39 36 35 24 32 19Z"/><path d="M32 47 26 57M32 47 38 57M22 35 9 46M42 35 55 46M20 27 6 23M44 27 58 23M26 18 20 7M38 18 44 7"/></svg></div><div><b>SPIDER NET</b><small>Smart Accounting System</small></div><button class="icon-button close-menu" id="closeMenu" aria-label="إغلاق القائمة">×</button></div><div class="nav-caption">القائمة الرئيسية</div><div id="nav" class="nav-list"></div><div class="sidebar-bottom"><button class="theme-switch" id="sidebarTheme"><span class="theme-icon">☼</span><span class="theme-copy">تبديل الوضع</span><span class="switch-dot"></span></button><div class="sidebar-version">SPIDER NET v2.1.4<br>البيانات محفوظة على هذا الجهاز</div></div></aside><button id="navScrim" class="nav-scrim" aria-label="إغلاق القائمة"></button><main class="main" id="view"></main></div><nav id="mobileNav" class="mobile-nav" aria-label="التنقل السريع"></nav><div class="footer">نسخة محلية · لا تتصل بالإنترنت ولا ترسل بياناتك إلى خادم خارجي · راجع الأرصدة قبل اعتماد أي إقفال</div></div>
-<div class="modal-back" id="modalBack"><div class="modal"><div class="modal-head"><h3 id="modalTitle"></h3><button id="modalClose">إغلاق</button></div><div id="modalBody"></div></div></div>
-<div class="lock" id="lockScreen"><div class="lockbox"><div class="brand-emblem" style="margin:0 auto 12px;width:64px;height:64px;border-radius:18px"><svg viewBox="0 0 64 64" role="img" aria-label="شعار SPIDER NET"><path d="M32 7 26 17l6 9 6-9-6-10Z" fill="#4DB8E8" stroke="#4DB8E8"/><path d="M26 19 17 13 20 27 9 32 22 36 17 49 29 41M38 19 47 13 44 27 55 32 42 36 47 49 35 41M26 27 17 23 22 32 15 41 27 38M38 27 47 23 42 32 49 41 37 38M29 24 25 36 32 47 39 36 35 24 32 19Z"/><path d="M32 47 26 57M32 47 38 57M22 35 9 46M42 35 55 46M20 27 6 23M44 27 58 23M26 18 20 7M38 18 44 7"/></svg></div><h2>SPIDER NET</h2><p class="muted">أدخل الرقم السري لفتح النظام</p><div class="field"><label>الرقم السري</label><input id="unlockPin" type="password" inputmode="numeric" autocomplete="current-password"></div><button class="primary" id="unlockBtn" style="width:100%">فتح النظام</button><p class="small muted" id="unlockMsg"></p></div></div>
+<div class="layout sn-layout">
+  <aside class="sidebar sn-sidebar" id="sidebar">
+    <div class="sidebar-brand sn-sidebar-brand">
+      <span class="brand-emblem sn-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M7 8h14v8H15v6h12v8H15v10H7V8Z" fill="currentColor"/><path d="M27 8h14v8H35v6h6v8H27V8Z" fill="currentColor" opacity=".62"/><path d="M27 34h14v6H27z" fill="currentColor" opacity=".9"/></svg></span>
+      <div><b>SPIDER<span>NET</span></b><small>MANAGEMENT CONSOLE</small></div>
+      <button class="icon-button close-menu" id="closeMenu" aria-label="إغلاق القائمة">×</button>
+    </div>
+    <div class="sn-workspace"><span>مساحة العمل</span><strong>الإدارة المالية والتشغيلية</strong><small>بيانات محلية محفوظة على الجهاز</small></div>
+    <div id="nav" class="nav-list"></div>
+    <div class="sidebar-bottom sn-sidebar-bottom">
+      <button class="theme-switch" id="sidebarTheme"><span class="theme-icon">◐</span><span class="theme-copy">تبديل المظهر</span><span class="switch-dot"></span></button>
+      <div class="sidebar-version">SPIDER NET · 2.4.1<br>FINANCIAL OPERATIONS</div>
+    </div>
+  </aside>
+  <button id="navScrim" class="nav-scrim" aria-label="إغلاق القائمة"></button>
+  <main class="main sn-main" id="view"></main>
+</div>
+<nav id="mobileNav" class="mobile-nav sn-mobile-nav" aria-label="التنقل السريع"></nav>
+<div class="footer sn-footer">SPIDER NET · نظام محاسبي محلي · راجع البيانات قبل اعتماد الإقفال أو التوزيعات</div>
+</div>
+<div class="modal-back" id="modalBack"><div class="modal sn-modal"><div class="modal-head"><div><small>SPIDER NET · WORKSPACE</small><h3 id="modalTitle"></h3></div><button id="modalClose" aria-label="إغلاق">×</button></div><div id="modalBody"></div></div></div>
+<div class="lock sn-lock" id="lockScreen"><div class="lockbox sn-lockbox">
+  <span class="brand-emblem sn-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M7 8h14v8H15v6h12v8H15v10H7V8Z" fill="currentColor"/><path d="M27 8h14v8H35v6h6v8H27V8Z" fill="currentColor" opacity=".62"/><path d="M27 34h14v6H27z" fill="currentColor" opacity=".9"/></svg></span>
+  <div class="sn-lock-kicker">SECURE LOCAL WORKSPACE</div>
+  <h2>SPIDER<span>NET</span></h2><p class="muted">أدخل الرقم السري لفتح مساحة العمل</p>
+  <div class="field"><label>الرقم السري</label><input id="unlockPin" type="password" inputmode="numeric" autocomplete="current-password"></div>
+  <button class="primary" id="unlockBtn" style="width:100%">فتح النظام</button><p class="small muted" id="unlockMsg"></p>
+</div></div>
 <script>
 (()=>{'use strict';
 const KEY='spidernet_accounting_v1';
@@ -1698,6 +1956,57 @@ window.onAndroidBackPressed=function(){
  return false;
 };
 if(db.settings.pin){/* app starts unlocked; lock is explicit */}
+
+/* 2.4.1 visual layer: replaces presentation only; keeps every legacy action and source function. */
+const snNavGroups = [
+  {title:'مساحة العمل', ids:['home']},
+  {title:'إدارة التشغيل', ids:['pos','cards','wallets']},
+  {title:'الإدارة المالية', ids:['expenses','partners','accounting']},
+  {title:'الرقابة والإدارة', ids:['reports','audit','settings']}
+];
+renderNav = function(){
+ const current=tab==='pos-detail'?'pos':tab;
+ const iconById={home:'home',pos:'pos',cards:'box',wallets:'wallet',expenses:'receipt',partners:'users',accounting:'book',reports:'chart',settings:'settings',audit:'cloud'};
+ const groupMarkup=snNavGroups.map(group=>{
+  const rows=navItems.filter(item=>group.ids.includes(item[0]));
+  if(!rows.length)return '';
+  return '<section class="sn-nav-group"><div class="sn-nav-heading">'+group.title+'</div>'+
+   rows.map(([id,label,sub])=>'<button class="nav '+(current===id?'active':'')+'" data-tab="'+id+'" aria-current="'+(current===id?'page':'false')+'">'+navIcon(iconById[id]||'home')+'<span class="nav-copy"><b>'+label+'</b><small>'+sub+'</small></span><span class="nav-chevron">›</span></button>').join('')+
+   '</section>';
+ }).join('');
+ $('#nav').innerHTML=groupMarkup;
+ $('#nav').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;closeMobileNav();render()});
+ const mobile=[['home','الرئيسية','home'],['pos','نقاط البيع','pos'],['cards','المخزون','box'],['reports','التقارير','chart']];
+ $('#mobileNav').innerHTML=mobile.map(([id,label,ico])=>'<button class="mobile-nav-item '+(current===id?'active':'')+'" data-mobile-tab="'+id+'">'+navIcon(ico)+'<span>'+label+'</span></button>').join('');
+ $('#mobileNav').querySelectorAll('[data-mobile-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.mobileTab;closeMobileNav();render()});
+ $('#notificationCount').textContent=alerts().length;
+};
+sectionTitle = function(title,buttons=''){
+ return '<div class="section-title sn-page-heading"><div class="sn-heading-copy"><span class="sn-eyebrow">SPIDER NET / MANAGEMENT</span><h2>'+title+'</h2></div><div class="actions no-print">'+buttons+'</div></div>';
+};
+const snOriginalRender = render;
+function snDecorateScreen(){
+ const root=$('#view');
+ if(!root)return;
+ root.classList.add('sn-page');
+ root.querySelectorAll('.table-wrap table').forEach(table=>{
+   const labels=Array.from(table.querySelectorAll('thead th')).map(th=>th.textContent.trim());
+   table.querySelectorAll('tbody tr').forEach(row=>{
+     Array.from(row.children).forEach((cell,index)=>{
+       if(cell.tagName==='TD'&&!cell.hasAttribute('data-label')&&!cell.hasAttribute('colspan')&&labels[index])cell.setAttribute('data-label',labels[index]);
+     });
+   });
+ });
+ root.querySelectorAll('button').forEach(button=>{
+   if(button.classList.contains('icon-button')||button.classList.contains('nav')||button.classList.contains('mobile-nav-item'))return;
+   if(button.textContent.trim().startsWith('+'))button.classList.add('sn-create-action');
+ });
+}
+render = function(){
+ snOriginalRender();
+ snDecorateScreen();
+};
+
 render();
 })();
 </script></body></html>
