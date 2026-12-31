@@ -4,7 +4,11 @@ import android.content.Context
 import android.net.Uri
 import android.print.PrintAttributes
 import android.print.PrintManager
+import android.print.PrintJob
 import android.util.Base64
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
@@ -17,9 +21,13 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.webkit.WebViewAssetLoader
 import org.json.JSONObject
+import org.json.JSONTokener
 
 class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
+    private lateinit var rootContainer: FrameLayout
+    private var printWebView: WebView? = null
+    private var activePrintJob: PrintJob? = null
     private var pendingBackupJson: String? = null
     private var pendingImageBase64: String? = null
     private var pendingJsonExport: Boolean = false
@@ -148,23 +156,29 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface
         fun printPage(jobName: String) {
             runOnUiThread {
+                if (printWebView != null || activePrintJob?.let { !it.isCompleted && !it.isCancelled && !it.isFailed } == true) {
+                    notifyJs("onNativePrintResult", false, "هناك مهمة طباعة قيد التنفيذ. أكملها أو ألغها أولاً.")
+                    return@runOnUiThread
+                }
                 try {
                     val label = jobName.trim().ifBlank { "SPIDER NET" }
-                    val manager = getSystemService(Context.PRINT_SERVICE) as PrintManager
-                    val job = manager.print(label, webView.createPrintDocumentAdapter(label), PrintAttributes.Builder().build())
-                    val cleanup = object : Runnable {
-                        var attempts = 0
-                        override fun run() {
-                            attempts += 1
-                            if (job.isCompleted || job.isCancelled || job.isFailed || attempts >= 240) {
-                                webView.evaluateJavascript("document.body.classList.remove('printing-pos','printing-accounting','printing-bill'); var sheet=document.getElementById('billPrintSheet'); if(sheet) sheet.remove()", null)
-                            } else {
-                                webView.postDelayed(this, 500)
-                            }
+                    // Capture the print-only DOM state, then print it in a separate WebView.
+                    // Android documents that the visible WebView should not be drawn while its
+                    // PrintDocumentAdapter is converting the page; a dedicated WebView avoids
+                    // changing or freezing the screen the user is currently working on.
+                    webView.evaluateJavascript("(function(){return document.documentElement.outerHTML;})()") { encoded ->
+                        try {
+                            val html = JSONTokener(encoded ?: "null").nextValue() as? String
+                                ?: throw IllegalStateException("تعذر تجهيز محتوى المستند للطباعة")
+                            webView.evaluateJavascript(
+                                "document.body.classList.remove('printing-pos','printing-accounting','printing-bill'); var sheet=document.getElementById('billPrintSheet'); if(sheet) sheet.remove()",
+                                null
+                            )
+                            startIsolatedPrint(label, html)
+                        } catch (e: Exception) {
+                            notifyJs("onNativePrintResult", false, "تعذر تجهيز المستند للطباعة: " + (e.message ?: "خطأ غير معروف"))
                         }
                     }
-                    webView.postDelayed(cleanup, 500)
-                    notifyJs("onNativePrintResult", true, "تم فتح واجهة طباعة Android. أكمل أو ألغِ من نافذة النظام.")
                 } catch (e: Exception) {
                     notifyJs("onNativePrintResult", false, "تعذر فتح واجهة الطباعة: " + (e.message ?: "خطأ غير معروف"))
                 }
@@ -177,6 +191,89 @@ class MainActivity : ComponentActivity() {
                 openBackupDocument.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
             }
         }
+    }
+
+    private fun startIsolatedPrint(jobName: String, html: String) {
+        val capture = WebView(this)
+        printWebView = capture
+        capture.visibility = View.INVISIBLE
+        capture.settings.javaScriptEnabled = false
+        capture.settings.domStorageEnabled = false
+        capture.settings.allowFileAccess = false
+        capture.settings.allowContentAccess = false
+        capture.isVerticalScrollBarEnabled = false
+        capture.isHorizontalScrollBarEnabled = false
+
+        rootContainer.addView(
+            capture,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+
+        capture.webViewClient = object : WebViewClient() {
+            private var submitted = false
+
+            override fun onPageFinished(view: WebView, url: String?) {
+                if (submitted) return
+                submitted = true
+                // Allow WebView to complete layout before requesting the print adapter.
+                view.postDelayed({
+                    try {
+                        val manager = getSystemService(Context.PRINT_SERVICE) as PrintManager
+                        val adapter = view.createPrintDocumentAdapter(jobName)
+                        val job = manager.print(jobName, adapter, PrintAttributes.Builder().build())
+                        activePrintJob = job
+                        notifyJs(
+                            "onNativePrintResult",
+                            true,
+                            "تم فتح نافذة طباعة Android. اختر الطابعة أو حفظ PDF وأكمل العملية."
+                        )
+                        monitorPrintJob(job, view)
+                    } catch (e: Exception) {
+                        notifyJs(
+                            "onNativePrintResult",
+                            false,
+                            "تعذر بدء الطباعة: " + (e.message ?: "خطأ غير معروف")
+                        )
+                        releasePrintWebView(view)
+                    }
+                }, 350)
+            }
+        }
+
+        capture.loadDataWithBaseURL(
+            "https://appassets.androidplatform.net/assets/",
+            html,
+            "text/html",
+            "UTF-8",
+            null
+        )
+    }
+
+    private fun monitorPrintJob(job: PrintJob, owner: WebView) {
+        val poll = object : Runnable {
+            var attempts = 0
+            override fun run() {
+                attempts += 1
+                if (job.isCompleted || job.isCancelled || job.isFailed || attempts >= 600) {
+                    releasePrintWebView(owner)
+                } else {
+                    owner.postDelayed(this, 500)
+                }
+            }
+        }
+        owner.postDelayed(poll, 500)
+    }
+
+    private fun releasePrintWebView(view: WebView) {
+        if (printWebView !== view) return
+        activePrintJob = null
+        printWebView = null
+        (view.parent as? ViewGroup)?.removeView(view)
+        view.stopLoading()
+        view.destroy()
     }
 
     private fun notifyJs(callback: String, message: String) {
@@ -206,7 +303,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         webView = WebView(this)
-        setContentView(webView)
+        rootContainer = FrameLayout(this)
+        rootContainer.addView(webView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        setContentView(rootContainer)
         WebView.setWebContentsDebuggingEnabled(false)
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
@@ -244,6 +343,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        printWebView?.let { releasePrintWebView(it) }
         if (::webView.isInitialized) webView.destroy()
         super.onDestroy()
     }
