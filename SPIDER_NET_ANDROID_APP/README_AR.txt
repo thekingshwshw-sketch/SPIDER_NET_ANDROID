@@ -1,4 +1,4 @@
-SPIDER NET SMART ACCOUNTING SYSTEM — Android WebView project
+SPIDER NET SMART ACCOUNTING SYSTEM 2.4.1 — Android WebView project
 
 المحتويات:
 - app/src/main/assets/index.html: نسخة النظام الحالية مدمجة داخل التطبيق.
