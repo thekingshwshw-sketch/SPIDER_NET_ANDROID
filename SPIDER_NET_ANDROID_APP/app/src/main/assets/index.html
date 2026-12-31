@@ -1976,7 +1976,7 @@ renderNav = function(){
  }).join('');
  $('#nav').innerHTML=groupMarkup;
  $('#nav').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;closeMobileNav();render()});
- const mobile=[['home','الرئيسية','home'],['pos','نقاط البيع','pos'],['reports','التقارير','chart'],['settings','المزيد','settings'];
+ const mobile=[['home','الرئيسية','home'],['pos','نقاط البيع','pos'],['reports','التقارير','chart'],['settings','المزيد','settings']];
  $('#mobileNav').innerHTML=mobile.map(([id,label,ico])=>'<button class="mobile-nav-item '+(current===id?'active':'')+'" data-mobile-tab="'+id+'">'+navIcon(ico)+'<span>'+label+'</span></button>').join('');
  $('#mobileNav').querySelectorAll('[data-mobile-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.mobileTab;closeMobileNav();render()});
  $('#notificationCount').textContent=alerts().length;
